@@ -1,0 +1,1 @@
+http://a.b https://x.org/a?b=c&d. www.a.com, www.a_b.com xhttp://a.b (https://a.b/c) https://a.b/c(d)) https://a.b/c). a@b.c x.y+z@b-c.de a@b a@b.c- mailto:a@b.c xmpp:a@b.c/d http://localhost ftp://a.b HTTP://A.B

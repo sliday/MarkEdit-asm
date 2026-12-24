@@ -1,0 +1,2 @@
+{ "name": "medit-oracle", "private": true, "type": "module",
+  "dependencies": { "@lezer/common": "1.5.7", "@lezer/markdown": "1.8.3" } }

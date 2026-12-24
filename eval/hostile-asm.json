@@ -1,0 +1,2630 @@
+{
+ "name": "lead-asm-final",
+ "ok": 524,
+ "note": 0,
+ "fail": 0,
+ "quick": false,
+ "only": "",
+ "results": [
+  {
+   "name": "file missing: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file missing: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file directory: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file unreadable",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file empty name",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "file under a file",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: cannot read the file\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 lone continuation: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 2b: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 3b: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 overlong 4: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 surrogate low: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 above 10ffff: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 f5: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 ff: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 utf-16: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 2: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 3: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut 4: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 cut then ascii: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 late: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 3 of 4 then newline: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 1: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 2: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 3: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 4: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 5: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 6: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 7: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 8: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 9: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 10: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 11: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 12: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 13: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 14: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 15: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 16: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 17: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 18: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 19: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 20: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 21: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 22: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 23: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 24: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 25: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 26: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 27: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 28: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 29: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 30: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 31: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 32: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 33: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 34: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 35: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 36: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 37: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 38: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 39: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 40: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 41: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 42: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 43: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 44: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 45: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 46: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 47: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 48: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 49: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 50: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 51: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 52: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 53: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 54: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 55: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 56: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 57: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 58: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 59: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 60: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 61: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 62: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 63: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 64: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 65: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 66: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 67: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 68: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 at offset 69: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-korean-euc: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-japanese-euc: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: fuzzy",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 sample-gb18030: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: file is not valid UTF-8\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "utf-8 limits accepted",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "args too few or unknown: ",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: nope",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: toc",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: eol",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: eol lf",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: find",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: find a",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: fuzzy a",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: fmt",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: fmt bold",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: fmt bold 0 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: bench",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: bench tokens",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: bench tokens 3",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: app-snapshot",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args too few or unknown: ''",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: eol LF",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: eol nope",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: eol ''",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: nope",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt nope 0 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt h7 0 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt h0 0 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt '' 0 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 1 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad selection: need FROM <= TO <= length, both on character boundaries\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 0 99",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad selection: need FROM <= TO <= length, both on character boundaries\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 2 2",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad selection: need FROM <= TO <= length, both on character boundaries\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 0 5",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad selection: need FROM <= TO <= length, both on character boundaries\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt h1 8 8",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad selection: need FROM <= TO <= length, both on character boundaries\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold -1 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold x 1",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold '' 1",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 1x 1",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 0 18446744073709551616",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 18446744073709551616 18446744073709551617",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: fmt bold 0 9999999999999999999999999999999999999999999999999",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: bench nope 1",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: bench tokens x",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: bench tokens -1",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args bad: bench fmt 1 nope 0 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args unclear in SPEC: bench tokens 0",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: bad number\\n'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args unclear in SPEC: tokens extra",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args unclear in SPEC: toc extra",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args unclear in SPEC: find a extra",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args unclear in SPEC: bench bench 1",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args unclear in SPEC: app-snapshot",
+   "verdict": "ok",
+   "detail": "exit 2, stdout 0 bytes, stderr b'medit: usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO'; want exit 2, no stdout, one stderr line"
+  },
+  {
+   "name": "args long needle",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "args long query",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "closed pipe after 0 bytes: tokens",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 100 bytes: tokens",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 0 bytes: toc",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 100 bytes: toc",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 0 bytes: eol",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 100 bytes: eol",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 0 bytes: find",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 100 bytes: find",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 0 bytes: fuzzy",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 100 bytes: fuzzy",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 0 bytes: fmt",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed pipe after 100 bytes: fmt",
+   "verdict": "ok",
+   "detail": "code 0"
+  },
+  {
+   "name": "closed stdout",
+   "verdict": "ok",
+   "detail": "code 2"
+  },
+  {
+   "name": "deep quote",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep quote space",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep bracket",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep close bracket",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep star",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "deep star a",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep star open close",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep underscore",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "deep image",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep list one line",
+   "verdict": "ok",
+   "detail": "0.01 s, crash and hang check only"
+  },
+  {
+   "name": "deep hr or list",
+   "verdict": "ok",
+   "detail": "0.02 s"
+  },
+  {
+   "name": "deep backtick a",
+   "verdict": "ok",
+   "detail": "0.02 s"
+  },
+  {
+   "name": "deep less than",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep tilde a",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep caret",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep escape",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep pipe",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep comment",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "deep cdata",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep pi",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep declaration",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep tag",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep tag attr",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep www",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep colon",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep fence",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep definitions",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep definition open",
+   "verdict": "ok",
+   "detail": "0.01 s, crash and hang check only"
+  },
+  {
+   "name": "deep ampersand",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep paren",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep strong mix",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep at",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep lazy",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep newline",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep cr",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep crlf",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep space",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep tab",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "deep hash",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep headings",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep equals",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep dash",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep nul",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "deep astral",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep html lines",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep table rows",
+   "verdict": "ok",
+   "detail": "0.03 s"
+  },
+  {
+   "name": "deep small link open",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep link open",
+   "verdict": "ok",
+   "detail": "0.01 s, crash and hang check only"
+  },
+  {
+   "name": "deep small links shortcut",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep links shortcut",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep small strong inside word",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep strong inside word",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep small ordered one line",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep ordered one line",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape brackets balanced",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape brackets balanced toc",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "shape stars balanced",
+   "verdict": "ok",
+   "detail": "0.01 s, crash and hang check only"
+  },
+  {
+   "name": "shape stars balanced toc",
+   "verdict": "ok",
+   "detail": "0.01 s, crash and hang check only"
+  },
+  {
+   "name": "shape link nest",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "shape link nest toc",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape star nest",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape star nest toc",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape backtick runs",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape backtick runs toc",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "shape list stairs",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape list stairs toc",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape quote stairs",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape quote stairs toc",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape table wide",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape table wide toc",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape table long",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape table long toc",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape quote in list",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape quote in list toc",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "shape setext long",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape setext long toc",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape deep then text",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "shape deep then text toc",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "shape deep list then text",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "shape deep list then text toc",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "deep fmt bold",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep fmt h2",
+   "verdict": "ok",
+   "detail": "0.00 s"
+  },
+  {
+   "name": "deep fmt bullet",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep fmt number",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "deep fmt todo",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "lines fmt number",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "lines fmt h3",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "huge line a: tokens",
+   "verdict": "ok",
+   "detail": "0.02 s"
+  },
+  {
+   "name": "huge line a: toc",
+   "verdict": "ok",
+   "detail": "0.02 s"
+  },
+  {
+   "name": "huge line a: eol detect",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "huge line a: eol crlf",
+   "verdict": "ok",
+   "detail": "0.03 s"
+  },
+  {
+   "name": "huge line a: find aaa",
+   "verdict": "ok",
+   "detail": "0.22 s"
+  },
+  {
+   "name": "huge line a: find ab",
+   "verdict": "ok",
+   "detail": "0.02 s"
+  },
+  {
+   "name": "huge line a: fuzzy ab",
+   "verdict": "ok",
+   "detail": "0.02 s"
+  },
+  {
+   "name": "huge line a: fuzzy aaa",
+   "verdict": "ok",
+   "detail": "0.01 s"
+  },
+  {
+   "name": "huge line a: fmt bold 5 9",
+   "verdict": "ok",
+   "detail": "0.05 s"
+  },
+  {
+   "name": "huge line words: tokens",
+   "verdict": "ok",
+   "detail": "0.73 s, crash and hang check only"
+  },
+  {
+   "name": "huge crlf: eol lf",
+   "verdict": "ok",
+   "detail": "0.03 s"
+  },
+  {
+   "name": "huge cr: eol crlf",
+   "verdict": "ok",
+   "detail": "0.12 s"
+  },
+  {
+   "name": "scale normal tokens",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale normal toc",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale normal eol detect",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale normal eol crlf",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale normal find the",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale normal fuzzy doc",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale normal fmt bold 0 0",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale normal fmt h2 all lines",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale one long paragraph line",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale fuzzy long line",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern quote",
+   "verdict": "ok",
+   "detail": "1280000 -> 5120000 bytes: 45 -> 194 ms CPU, ratio 4.3 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern quote space",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 81 -> 407 ms CPU, ratio 5.1 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern bracket",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern close bracket",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern star",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern star a",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern star open close",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 108 -> 487 ms CPU, ratio 4.5 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern underscore",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern image",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern list one line",
+   "verdict": "ok",
+   "detail": "1280000 -> 5120000 bytes: 37 -> 194 ms CPU, ratio 5.3 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern hr or list",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern backtick a",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 99 -> 396 ms CPU, ratio 4.0 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern less than",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern tilde a",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 86 -> 345 ms CPU, ratio 4.0 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern caret",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 79 -> 387 ms CPU, ratio 4.9 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern escape",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 43 -> 196 ms CPU, ratio 4.5 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern pipe",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern comment",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern cdata",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern pi",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern declaration",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern tag",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern tag attr",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern www",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern colon",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern fence",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 32 -> 143 ms CPU, ratio 4.4 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern definitions",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 52 -> 199 ms CPU, ratio 3.8 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern definition open",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 59 -> 244 ms CPU, ratio 4.1 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern ampersand",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern paren",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern strong mix",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern at",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern lazy",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern newline",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern cr",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern crlf",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern space",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern tab",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern hash",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern headings",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 53 -> 213 ms CPU, ratio 4.0 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern equals",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 61 -> 239 ms CPU, ratio 3.9 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern dash",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern nul",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern astral",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern html lines",
+   "verdict": "ok",
+   "detail": "under 30 ms CPU at 5120000 bytes"
+  },
+  {
+   "name": "scale pattern table rows",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 90 -> 424 ms CPU, ratio 4.7 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern link open",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 75 -> 316 ms CPU, ratio 4.2 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern links shortcut",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 60 -> 260 ms CPU, ratio 4.3 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern strong inside word",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 36 -> 170 ms CPU, ratio 4.7 (linear 4, quadratic 16)"
+  },
+  {
+   "name": "scale pattern ordered one line",
+   "verdict": "ok",
+   "detail": "5120000 -> 20480000 bytes: 77 -> 347 ms CPU, ratio 4.5 (linear 4, quadratic 16)"
+  }
+ ]
+}

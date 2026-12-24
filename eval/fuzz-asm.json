@@ -1,0 +1,37 @@
+{
+ "name": "lead-asm-final",
+ "seed": 902771563,
+ "jobs": 4,
+ "requested_cases": 20000,
+ "cases": 20000,
+ "failed": 0,
+ "problems": {},
+ "by_command": {
+  "tokens": [
+   5921,
+   5921
+  ],
+  "find": [
+   1722,
+   1722
+  ],
+  "toc": [
+   2084,
+   2084
+  ],
+  "fmt": [
+   6291,
+   6291
+  ],
+  "fuzzy": [
+   2424,
+   2424
+  ],
+  "eol": [
+   1558,
+   1558
+  ]
+ },
+ "oracle_unusable": {},
+ "harness_errors": []
+}

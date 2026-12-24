@@ -1,0 +1,3470 @@
+{
+"source": "CommonMark 0.31.2 spec (John MacFarlane, CC BY-SA 4.0) and the examples that only cmark-gfm test/spec.txt has",
+"examples": [
+{
+"name": "cm-1",
+"section": "Tabs",
+"text": "\tfoo\tbaz\t\tbim\n"
+},
+{
+"name": "cm-2",
+"section": "Tabs",
+"text": "  \tfoo\tbaz\t\tbim\n"
+},
+{
+"name": "cm-3",
+"section": "Tabs",
+"text": "    a\ta\n    ὐ\ta\n"
+},
+{
+"name": "cm-4",
+"section": "Tabs",
+"text": "  - foo\n\n\tbar\n"
+},
+{
+"name": "cm-5",
+"section": "Tabs",
+"text": "- foo\n\n\t\tbar\n"
+},
+{
+"name": "cm-6",
+"section": "Tabs",
+"text": ">\t\tfoo\n"
+},
+{
+"name": "cm-7",
+"section": "Tabs",
+"text": "-\t\tfoo\n"
+},
+{
+"name": "cm-8",
+"section": "Tabs",
+"text": "    foo\n\tbar\n"
+},
+{
+"name": "cm-9",
+"section": "Tabs",
+"text": " - foo\n   - bar\n\t - baz\n"
+},
+{
+"name": "cm-10",
+"section": "Tabs",
+"text": "#\tFoo\n"
+},
+{
+"name": "cm-11",
+"section": "Tabs",
+"text": "*\t*\t*\t\n"
+},
+{
+"name": "cm-12",
+"section": "Backslash escapes",
+"text": "\\!\\\"\\#\\$\\%\\&\\'\\(\\)\\*\\+\\,\\-\\.\\/\\:\\;\\<\\=\\>\\?\\@\\[\\\\\\]\\^\\_\\`\\{\\|\\}\\~\n"
+},
+{
+"name": "cm-13",
+"section": "Backslash escapes",
+"text": "\\\t\\A\\a\\ \\3\\φ\\«\n"
+},
+{
+"name": "cm-14",
+"section": "Backslash escapes",
+"text": "\\*not emphasized*\n\\<br/> not a tag\n\\[not a link](/foo)\n\\`not code`\n1\\. not a list\n\\* not a list\n\\# not a heading\n\\[foo]: /url \"not a reference\"\n\\&ouml; not a character entity\n"
+},
+{
+"name": "cm-15",
+"section": "Backslash escapes",
+"text": "\\\\*emphasis*\n"
+},
+{
+"name": "cm-16",
+"section": "Backslash escapes",
+"text": "foo\\\nbar\n"
+},
+{
+"name": "cm-17",
+"section": "Backslash escapes",
+"text": "`` \\[\\` ``\n"
+},
+{
+"name": "cm-18",
+"section": "Backslash escapes",
+"text": "    \\[\\]\n"
+},
+{
+"name": "cm-19",
+"section": "Backslash escapes",
+"text": "~~~\n\\[\\]\n~~~\n"
+},
+{
+"name": "cm-20",
+"section": "Backslash escapes",
+"text": "<https://example.com?find=\\*>\n"
+},
+{
+"name": "cm-21",
+"section": "Backslash escapes",
+"text": "<a href=\"/bar\\/)\">\n"
+},
+{
+"name": "cm-22",
+"section": "Backslash escapes",
+"text": "[foo](/bar\\* \"ti\\*tle\")\n"
+},
+{
+"name": "cm-23",
+"section": "Backslash escapes",
+"text": "[foo]\n\n[foo]: /bar\\* \"ti\\*tle\"\n"
+},
+{
+"name": "cm-24",
+"section": "Backslash escapes",
+"text": "``` foo\\+bar\nfoo\n```\n"
+},
+{
+"name": "cm-25",
+"section": "Entity and numeric character references",
+"text": "&nbsp; &amp; &copy; &AElig; &Dcaron;\n&frac34; &HilbertSpace; &DifferentialD;\n&ClockwiseContourIntegral; &ngE;\n"
+},
+{
+"name": "cm-26",
+"section": "Entity and numeric character references",
+"text": "&#35; &#1234; &#992; &#0;\n"
+},
+{
+"name": "cm-27",
+"section": "Entity and numeric character references",
+"text": "&#X22; &#XD06; &#xcab;\n"
+},
+{
+"name": "cm-28",
+"section": "Entity and numeric character references",
+"text": "&nbsp &x; &#; &#x;\n&#87654321;\n&#abcdef0;\n&ThisIsNotDefined; &hi?;\n"
+},
+{
+"name": "cm-29",
+"section": "Entity and numeric character references",
+"text": "&copy\n"
+},
+{
+"name": "cm-30",
+"section": "Entity and numeric character references",
+"text": "&MadeUpEntity;\n"
+},
+{
+"name": "cm-31",
+"section": "Entity and numeric character references",
+"text": "<a href=\"&ouml;&ouml;.html\">\n"
+},
+{
+"name": "cm-32",
+"section": "Entity and numeric character references",
+"text": "[foo](/f&ouml;&ouml; \"f&ouml;&ouml;\")\n"
+},
+{
+"name": "cm-33",
+"section": "Entity and numeric character references",
+"text": "[foo]\n\n[foo]: /f&ouml;&ouml; \"f&ouml;&ouml;\"\n"
+},
+{
+"name": "cm-34",
+"section": "Entity and numeric character references",
+"text": "``` f&ouml;&ouml;\nfoo\n```\n"
+},
+{
+"name": "cm-35",
+"section": "Entity and numeric character references",
+"text": "`f&ouml;&ouml;`\n"
+},
+{
+"name": "cm-36",
+"section": "Entity and numeric character references",
+"text": "    f&ouml;f&ouml;\n"
+},
+{
+"name": "cm-37",
+"section": "Entity and numeric character references",
+"text": "&#42;foo&#42;\n*foo*\n"
+},
+{
+"name": "cm-38",
+"section": "Entity and numeric character references",
+"text": "&#42; foo\n\n* foo\n"
+},
+{
+"name": "cm-39",
+"section": "Entity and numeric character references",
+"text": "foo&#10;&#10;bar\n"
+},
+{
+"name": "cm-40",
+"section": "Entity and numeric character references",
+"text": "&#9;foo\n"
+},
+{
+"name": "cm-41",
+"section": "Entity and numeric character references",
+"text": "[a](url &quot;tit&quot;)\n"
+},
+{
+"name": "cm-42",
+"section": "Precedence",
+"text": "- `one\n- two`\n"
+},
+{
+"name": "cm-43",
+"section": "Thematic breaks",
+"text": "***\n---\n___\n"
+},
+{
+"name": "cm-44",
+"section": "Thematic breaks",
+"text": "+++\n"
+},
+{
+"name": "cm-45",
+"section": "Thematic breaks",
+"text": "===\n"
+},
+{
+"name": "cm-46",
+"section": "Thematic breaks",
+"text": "--\n**\n__\n"
+},
+{
+"name": "cm-47",
+"section": "Thematic breaks",
+"text": " ***\n  ***\n   ***\n"
+},
+{
+"name": "cm-48",
+"section": "Thematic breaks",
+"text": "    ***\n"
+},
+{
+"name": "cm-49",
+"section": "Thematic breaks",
+"text": "Foo\n    ***\n"
+},
+{
+"name": "cm-50",
+"section": "Thematic breaks",
+"text": "_____________________________________\n"
+},
+{
+"name": "cm-51",
+"section": "Thematic breaks",
+"text": " - - -\n"
+},
+{
+"name": "cm-52",
+"section": "Thematic breaks",
+"text": " **  * ** * ** * **\n"
+},
+{
+"name": "cm-53",
+"section": "Thematic breaks",
+"text": "-     -      -      -\n"
+},
+{
+"name": "cm-54",
+"section": "Thematic breaks",
+"text": "- - - -    \n"
+},
+{
+"name": "cm-55",
+"section": "Thematic breaks",
+"text": "_ _ _ _ a\n\na------\n\n---a---\n"
+},
+{
+"name": "cm-56",
+"section": "Thematic breaks",
+"text": " *-*\n"
+},
+{
+"name": "cm-57",
+"section": "Thematic breaks",
+"text": "- foo\n***\n- bar\n"
+},
+{
+"name": "cm-58",
+"section": "Thematic breaks",
+"text": "Foo\n***\nbar\n"
+},
+{
+"name": "cm-59",
+"section": "Thematic breaks",
+"text": "Foo\n---\nbar\n"
+},
+{
+"name": "cm-60",
+"section": "Thematic breaks",
+"text": "* Foo\n* * *\n* Bar\n"
+},
+{
+"name": "cm-61",
+"section": "Thematic breaks",
+"text": "- Foo\n- * * *\n"
+},
+{
+"name": "cm-62",
+"section": "ATX headings",
+"text": "# foo\n## foo\n### foo\n#### foo\n##### foo\n###### foo\n"
+},
+{
+"name": "cm-63",
+"section": "ATX headings",
+"text": "####### foo\n"
+},
+{
+"name": "cm-64",
+"section": "ATX headings",
+"text": "#5 bolt\n\n#hashtag\n"
+},
+{
+"name": "cm-65",
+"section": "ATX headings",
+"text": "\\## foo\n"
+},
+{
+"name": "cm-66",
+"section": "ATX headings",
+"text": "# foo *bar* \\*baz\\*\n"
+},
+{
+"name": "cm-67",
+"section": "ATX headings",
+"text": "#                  foo                     \n"
+},
+{
+"name": "cm-68",
+"section": "ATX headings",
+"text": " ### foo\n  ## foo\n   # foo\n"
+},
+{
+"name": "cm-69",
+"section": "ATX headings",
+"text": "    # foo\n"
+},
+{
+"name": "cm-70",
+"section": "ATX headings",
+"text": "foo\n    # bar\n"
+},
+{
+"name": "cm-71",
+"section": "ATX headings",
+"text": "## foo ##\n  ###   bar    ###\n"
+},
+{
+"name": "cm-72",
+"section": "ATX headings",
+"text": "# foo ##################################\n##### foo ##\n"
+},
+{
+"name": "cm-73",
+"section": "ATX headings",
+"text": "### foo ###     \n"
+},
+{
+"name": "cm-74",
+"section": "ATX headings",
+"text": "### foo ### b\n"
+},
+{
+"name": "cm-75",
+"section": "ATX headings",
+"text": "# foo#\n"
+},
+{
+"name": "cm-76",
+"section": "ATX headings",
+"text": "### foo \\###\n## foo #\\##\n# foo \\#\n"
+},
+{
+"name": "cm-77",
+"section": "ATX headings",
+"text": "****\n## foo\n****\n"
+},
+{
+"name": "cm-78",
+"section": "ATX headings",
+"text": "Foo bar\n# baz\nBar foo\n"
+},
+{
+"name": "cm-79",
+"section": "ATX headings",
+"text": "## \n#\n### ###\n"
+},
+{
+"name": "cm-80",
+"section": "Setext headings",
+"text": "Foo *bar*\n=========\n\nFoo *bar*\n---------\n"
+},
+{
+"name": "cm-81",
+"section": "Setext headings",
+"text": "Foo *bar\nbaz*\n====\n"
+},
+{
+"name": "cm-82",
+"section": "Setext headings",
+"text": "  Foo *bar\nbaz*\t\n====\n"
+},
+{
+"name": "cm-83",
+"section": "Setext headings",
+"text": "Foo\n-------------------------\n\nFoo\n=\n"
+},
+{
+"name": "cm-84",
+"section": "Setext headings",
+"text": "   Foo\n---\n\n  Foo\n-----\n\n  Foo\n  ===\n"
+},
+{
+"name": "cm-85",
+"section": "Setext headings",
+"text": "    Foo\n    ---\n\n    Foo\n---\n"
+},
+{
+"name": "cm-86",
+"section": "Setext headings",
+"text": "Foo\n   ----      \n"
+},
+{
+"name": "cm-87",
+"section": "Setext headings",
+"text": "Foo\n    ---\n"
+},
+{
+"name": "cm-88",
+"section": "Setext headings",
+"text": "Foo\n= =\n\nFoo\n--- -\n"
+},
+{
+"name": "cm-89",
+"section": "Setext headings",
+"text": "Foo  \n-----\n"
+},
+{
+"name": "cm-90",
+"section": "Setext headings",
+"text": "Foo\\\n----\n"
+},
+{
+"name": "cm-91",
+"section": "Setext headings",
+"text": "`Foo\n----\n`\n\n<a title=\"a lot\n---\nof dashes\"/>\n"
+},
+{
+"name": "cm-92",
+"section": "Setext headings",
+"text": "> Foo\n---\n"
+},
+{
+"name": "cm-93",
+"section": "Setext headings",
+"text": "> foo\nbar\n===\n"
+},
+{
+"name": "cm-94",
+"section": "Setext headings",
+"text": "- Foo\n---\n"
+},
+{
+"name": "cm-95",
+"section": "Setext headings",
+"text": "Foo\nBar\n---\n"
+},
+{
+"name": "cm-96",
+"section": "Setext headings",
+"text": "---\nFoo\n---\nBar\n---\nBaz\n"
+},
+{
+"name": "cm-97",
+"section": "Setext headings",
+"text": "\n====\n"
+},
+{
+"name": "cm-98",
+"section": "Setext headings",
+"text": "---\n---\n"
+},
+{
+"name": "cm-99",
+"section": "Setext headings",
+"text": "- foo\n-----\n"
+},
+{
+"name": "cm-100",
+"section": "Setext headings",
+"text": "    foo\n---\n"
+},
+{
+"name": "cm-101",
+"section": "Setext headings",
+"text": "> foo\n-----\n"
+},
+{
+"name": "cm-102",
+"section": "Setext headings",
+"text": "\\> foo\n------\n"
+},
+{
+"name": "cm-103",
+"section": "Setext headings",
+"text": "Foo\n\nbar\n---\nbaz\n"
+},
+{
+"name": "cm-104",
+"section": "Setext headings",
+"text": "Foo\nbar\n\n---\n\nbaz\n"
+},
+{
+"name": "cm-105",
+"section": "Setext headings",
+"text": "Foo\nbar\n* * *\nbaz\n"
+},
+{
+"name": "cm-106",
+"section": "Setext headings",
+"text": "Foo\nbar\n\\---\nbaz\n"
+},
+{
+"name": "cm-107",
+"section": "Indented code blocks",
+"text": "    a simple\n      indented code block\n"
+},
+{
+"name": "cm-108",
+"section": "Indented code blocks",
+"text": "  - foo\n\n    bar\n"
+},
+{
+"name": "cm-109",
+"section": "Indented code blocks",
+"text": "1.  foo\n\n    - bar\n"
+},
+{
+"name": "cm-110",
+"section": "Indented code blocks",
+"text": "    <a/>\n    *hi*\n\n    - one\n"
+},
+{
+"name": "cm-111",
+"section": "Indented code blocks",
+"text": "    chunk1\n\n    chunk2\n  \n \n \n    chunk3\n"
+},
+{
+"name": "cm-112",
+"section": "Indented code blocks",
+"text": "    chunk1\n      \n      chunk2\n"
+},
+{
+"name": "cm-113",
+"section": "Indented code blocks",
+"text": "Foo\n    bar\n\n"
+},
+{
+"name": "cm-114",
+"section": "Indented code blocks",
+"text": "    foo\nbar\n"
+},
+{
+"name": "cm-115",
+"section": "Indented code blocks",
+"text": "# Heading\n    foo\nHeading\n------\n    foo\n----\n"
+},
+{
+"name": "cm-116",
+"section": "Indented code blocks",
+"text": "        foo\n    bar\n"
+},
+{
+"name": "cm-117",
+"section": "Indented code blocks",
+"text": "\n    \n    foo\n    \n\n"
+},
+{
+"name": "cm-118",
+"section": "Indented code blocks",
+"text": "    foo  \n"
+},
+{
+"name": "cm-119",
+"section": "Fenced code blocks",
+"text": "```\n<\n >\n```\n"
+},
+{
+"name": "cm-120",
+"section": "Fenced code blocks",
+"text": "~~~\n<\n >\n~~~\n"
+},
+{
+"name": "cm-121",
+"section": "Fenced code blocks",
+"text": "``\nfoo\n``\n"
+},
+{
+"name": "cm-122",
+"section": "Fenced code blocks",
+"text": "```\naaa\n~~~\n```\n"
+},
+{
+"name": "cm-123",
+"section": "Fenced code blocks",
+"text": "~~~\naaa\n```\n~~~\n"
+},
+{
+"name": "cm-124",
+"section": "Fenced code blocks",
+"text": "````\naaa\n```\n``````\n"
+},
+{
+"name": "cm-125",
+"section": "Fenced code blocks",
+"text": "~~~~\naaa\n~~~\n~~~~\n"
+},
+{
+"name": "cm-126",
+"section": "Fenced code blocks",
+"text": "```\n"
+},
+{
+"name": "cm-127",
+"section": "Fenced code blocks",
+"text": "`````\n\n```\naaa\n"
+},
+{
+"name": "cm-128",
+"section": "Fenced code blocks",
+"text": "> ```\n> aaa\n\nbbb\n"
+},
+{
+"name": "cm-129",
+"section": "Fenced code blocks",
+"text": "```\n\n  \n```\n"
+},
+{
+"name": "cm-130",
+"section": "Fenced code blocks",
+"text": "```\n```\n"
+},
+{
+"name": "cm-131",
+"section": "Fenced code blocks",
+"text": " ```\n aaa\naaa\n```\n"
+},
+{
+"name": "cm-132",
+"section": "Fenced code blocks",
+"text": "  ```\naaa\n  aaa\naaa\n  ```\n"
+},
+{
+"name": "cm-133",
+"section": "Fenced code blocks",
+"text": "   ```\n   aaa\n    aaa\n  aaa\n   ```\n"
+},
+{
+"name": "cm-134",
+"section": "Fenced code blocks",
+"text": "    ```\n    aaa\n    ```\n"
+},
+{
+"name": "cm-135",
+"section": "Fenced code blocks",
+"text": "```\naaa\n  ```\n"
+},
+{
+"name": "cm-136",
+"section": "Fenced code blocks",
+"text": "   ```\naaa\n  ```\n"
+},
+{
+"name": "cm-137",
+"section": "Fenced code blocks",
+"text": "```\naaa\n    ```\n"
+},
+{
+"name": "cm-138",
+"section": "Fenced code blocks",
+"text": "``` ```\naaa\n"
+},
+{
+"name": "cm-139",
+"section": "Fenced code blocks",
+"text": "~~~~~~\naaa\n~~~ ~~\n"
+},
+{
+"name": "cm-140",
+"section": "Fenced code blocks",
+"text": "foo\n```\nbar\n```\nbaz\n"
+},
+{
+"name": "cm-141",
+"section": "Fenced code blocks",
+"text": "foo\n---\n~~~\nbar\n~~~\n# baz\n"
+},
+{
+"name": "cm-142",
+"section": "Fenced code blocks",
+"text": "```ruby\ndef foo(x)\n  return 3\nend\n```\n"
+},
+{
+"name": "cm-143",
+"section": "Fenced code blocks",
+"text": "~~~~    ruby startline=3 $%@#$\ndef foo(x)\n  return 3\nend\n~~~~~~~\n"
+},
+{
+"name": "cm-144",
+"section": "Fenced code blocks",
+"text": "````;\n````\n"
+},
+{
+"name": "cm-145",
+"section": "Fenced code blocks",
+"text": "``` aa ```\nfoo\n"
+},
+{
+"name": "cm-146",
+"section": "Fenced code blocks",
+"text": "~~~ aa ``` ~~~\nfoo\n~~~\n"
+},
+{
+"name": "cm-147",
+"section": "Fenced code blocks",
+"text": "```\n``` aaa\n```\n"
+},
+{
+"name": "cm-148",
+"section": "HTML blocks",
+"text": "<table><tr><td>\n<pre>\n**Hello**,\n\n_world_.\n</pre>\n</td></tr></table>\n"
+},
+{
+"name": "cm-149",
+"section": "HTML blocks",
+"text": "<table>\n  <tr>\n    <td>\n           hi\n    </td>\n  </tr>\n</table>\n\nokay.\n"
+},
+{
+"name": "cm-150",
+"section": "HTML blocks",
+"text": " <div>\n  *hello*\n         <foo><a>\n"
+},
+{
+"name": "cm-151",
+"section": "HTML blocks",
+"text": "</div>\n*foo*\n"
+},
+{
+"name": "cm-152",
+"section": "HTML blocks",
+"text": "<DIV CLASS=\"foo\">\n\n*Markdown*\n\n</DIV>\n"
+},
+{
+"name": "cm-153",
+"section": "HTML blocks",
+"text": "<div id=\"foo\"\n  class=\"bar\">\n</div>\n"
+},
+{
+"name": "cm-154",
+"section": "HTML blocks",
+"text": "<div id=\"foo\" class=\"bar\n  baz\">\n</div>\n"
+},
+{
+"name": "cm-155",
+"section": "HTML blocks",
+"text": "<div>\n*foo*\n\n*bar*\n"
+},
+{
+"name": "cm-156",
+"section": "HTML blocks",
+"text": "<div id=\"foo\"\n*hi*\n"
+},
+{
+"name": "cm-157",
+"section": "HTML blocks",
+"text": "<div class\nfoo\n"
+},
+{
+"name": "cm-158",
+"section": "HTML blocks",
+"text": "<div *???-&&&-<---\n*foo*\n"
+},
+{
+"name": "cm-159",
+"section": "HTML blocks",
+"text": "<div><a href=\"bar\">*foo*</a></div>\n"
+},
+{
+"name": "cm-160",
+"section": "HTML blocks",
+"text": "<table><tr><td>\nfoo\n</td></tr></table>\n"
+},
+{
+"name": "cm-161",
+"section": "HTML blocks",
+"text": "<div></div>\n``` c\nint x = 33;\n```\n"
+},
+{
+"name": "cm-162",
+"section": "HTML blocks",
+"text": "<a href=\"foo\">\n*bar*\n</a>\n"
+},
+{
+"name": "cm-163",
+"section": "HTML blocks",
+"text": "<Warning>\n*bar*\n</Warning>\n"
+},
+{
+"name": "cm-164",
+"section": "HTML blocks",
+"text": "<i class=\"foo\">\n*bar*\n</i>\n"
+},
+{
+"name": "cm-165",
+"section": "HTML blocks",
+"text": "</ins>\n*bar*\n"
+},
+{
+"name": "cm-166",
+"section": "HTML blocks",
+"text": "<del>\n*foo*\n</del>\n"
+},
+{
+"name": "cm-167",
+"section": "HTML blocks",
+"text": "<del>\n\n*foo*\n\n</del>\n"
+},
+{
+"name": "cm-168",
+"section": "HTML blocks",
+"text": "<del>*foo*</del>\n"
+},
+{
+"name": "cm-169",
+"section": "HTML blocks",
+"text": "<pre language=\"haskell\"><code>\nimport Text.HTML.TagSoup\n\nmain :: IO ()\nmain = print $ parseTags tags\n</code></pre>\nokay\n"
+},
+{
+"name": "cm-170",
+"section": "HTML blocks",
+"text": "<script type=\"text/javascript\">\n// JavaScript example\n\ndocument.getElementById(\"demo\").innerHTML = \"Hello JavaScript!\";\n</script>\nokay\n"
+},
+{
+"name": "cm-171",
+"section": "HTML blocks",
+"text": "<textarea>\n\n*foo*\n\n_bar_\n\n</textarea>\n"
+},
+{
+"name": "cm-172",
+"section": "HTML blocks",
+"text": "<style\n  type=\"text/css\">\nh1 {color:red;}\n\np {color:blue;}\n</style>\nokay\n"
+},
+{
+"name": "cm-173",
+"section": "HTML blocks",
+"text": "<style\n  type=\"text/css\">\n\nfoo\n"
+},
+{
+"name": "cm-174",
+"section": "HTML blocks",
+"text": "> <div>\n> foo\n\nbar\n"
+},
+{
+"name": "cm-175",
+"section": "HTML blocks",
+"text": "- <div>\n- foo\n"
+},
+{
+"name": "cm-176",
+"section": "HTML blocks",
+"text": "<style>p{color:red;}</style>\n*foo*\n"
+},
+{
+"name": "cm-177",
+"section": "HTML blocks",
+"text": "<!-- foo -->*bar*\n*baz*\n"
+},
+{
+"name": "cm-178",
+"section": "HTML blocks",
+"text": "<script>\nfoo\n</script>1. *bar*\n"
+},
+{
+"name": "cm-179",
+"section": "HTML blocks",
+"text": "<!-- Foo\n\nbar\n   baz -->\nokay\n"
+},
+{
+"name": "cm-180",
+"section": "HTML blocks",
+"text": "<?php\n\n  echo '>';\n\n?>\nokay\n"
+},
+{
+"name": "cm-181",
+"section": "HTML blocks",
+"text": "<!DOCTYPE html>\n"
+},
+{
+"name": "cm-182",
+"section": "HTML blocks",
+"text": "<![CDATA[\nfunction matchwo(a,b)\n{\n  if (a < b && a < 0) then {\n    return 1;\n\n  } else {\n\n    return 0;\n  }\n}\n]]>\nokay\n"
+},
+{
+"name": "cm-183",
+"section": "HTML blocks",
+"text": "  <!-- foo -->\n\n    <!-- foo -->\n"
+},
+{
+"name": "cm-184",
+"section": "HTML blocks",
+"text": "  <div>\n\n    <div>\n"
+},
+{
+"name": "cm-185",
+"section": "HTML blocks",
+"text": "Foo\n<div>\nbar\n</div>\n"
+},
+{
+"name": "cm-186",
+"section": "HTML blocks",
+"text": "<div>\nbar\n</div>\n*foo*\n"
+},
+{
+"name": "cm-187",
+"section": "HTML blocks",
+"text": "Foo\n<a href=\"bar\">\nbaz\n"
+},
+{
+"name": "cm-188",
+"section": "HTML blocks",
+"text": "<div>\n\n*Emphasized* text.\n\n</div>\n"
+},
+{
+"name": "cm-189",
+"section": "HTML blocks",
+"text": "<div>\n*Emphasized* text.\n</div>\n"
+},
+{
+"name": "cm-190",
+"section": "HTML blocks",
+"text": "<table>\n\n<tr>\n\n<td>\nHi\n</td>\n\n</tr>\n\n</table>\n"
+},
+{
+"name": "cm-191",
+"section": "HTML blocks",
+"text": "<table>\n\n  <tr>\n\n    <td>\n      Hi\n    </td>\n\n  </tr>\n\n</table>\n"
+},
+{
+"name": "cm-192",
+"section": "Link reference definitions",
+"text": "[foo]: /url \"title\"\n\n[foo]\n"
+},
+{
+"name": "cm-193",
+"section": "Link reference definitions",
+"text": "   [foo]: \n      /url  \n           'the title'  \n\n[foo]\n"
+},
+{
+"name": "cm-194",
+"section": "Link reference definitions",
+"text": "[Foo*bar\\]]:my_(url) 'title (with parens)'\n\n[Foo*bar\\]]\n"
+},
+{
+"name": "cm-195",
+"section": "Link reference definitions",
+"text": "[Foo bar]:\n<my url>\n'title'\n\n[Foo bar]\n"
+},
+{
+"name": "cm-196",
+"section": "Link reference definitions",
+"text": "[foo]: /url '\ntitle\nline1\nline2\n'\n\n[foo]\n"
+},
+{
+"name": "cm-197",
+"section": "Link reference definitions",
+"text": "[foo]: /url 'title\n\nwith blank line'\n\n[foo]\n"
+},
+{
+"name": "cm-198",
+"section": "Link reference definitions",
+"text": "[foo]:\n/url\n\n[foo]\n"
+},
+{
+"name": "cm-199",
+"section": "Link reference definitions",
+"text": "[foo]:\n\n[foo]\n"
+},
+{
+"name": "cm-200",
+"section": "Link reference definitions",
+"text": "[foo]: <>\n\n[foo]\n"
+},
+{
+"name": "cm-201",
+"section": "Link reference definitions",
+"text": "[foo]: <bar>(baz)\n\n[foo]\n"
+},
+{
+"name": "cm-202",
+"section": "Link reference definitions",
+"text": "[foo]: /url\\bar\\*baz \"foo\\\"bar\\baz\"\n\n[foo]\n"
+},
+{
+"name": "cm-203",
+"section": "Link reference definitions",
+"text": "[foo]\n\n[foo]: url\n"
+},
+{
+"name": "cm-204",
+"section": "Link reference definitions",
+"text": "[foo]\n\n[foo]: first\n[foo]: second\n"
+},
+{
+"name": "cm-205",
+"section": "Link reference definitions",
+"text": "[FOO]: /url\n\n[Foo]\n"
+},
+{
+"name": "cm-206",
+"section": "Link reference definitions",
+"text": "[ΑΓΩ]: /φου\n\n[αγω]\n"
+},
+{
+"name": "cm-207",
+"section": "Link reference definitions",
+"text": "[foo]: /url\n"
+},
+{
+"name": "cm-208",
+"section": "Link reference definitions",
+"text": "[\nfoo\n]: /url\nbar\n"
+},
+{
+"name": "cm-209",
+"section": "Link reference definitions",
+"text": "[foo]: /url \"title\" ok\n"
+},
+{
+"name": "cm-210",
+"section": "Link reference definitions",
+"text": "[foo]: /url\n\"title\" ok\n"
+},
+{
+"name": "cm-211",
+"section": "Link reference definitions",
+"text": "    [foo]: /url \"title\"\n\n[foo]\n"
+},
+{
+"name": "cm-212",
+"section": "Link reference definitions",
+"text": "```\n[foo]: /url\n```\n\n[foo]\n"
+},
+{
+"name": "cm-213",
+"section": "Link reference definitions",
+"text": "Foo\n[bar]: /baz\n\n[bar]\n"
+},
+{
+"name": "cm-214",
+"section": "Link reference definitions",
+"text": "# [Foo]\n[foo]: /url\n> bar\n"
+},
+{
+"name": "cm-215",
+"section": "Link reference definitions",
+"text": "[foo]: /url\nbar\n===\n[foo]\n"
+},
+{
+"name": "cm-216",
+"section": "Link reference definitions",
+"text": "[foo]: /url\n===\n[foo]\n"
+},
+{
+"name": "cm-217",
+"section": "Link reference definitions",
+"text": "[foo]: /foo-url \"foo\"\n[bar]: /bar-url\n  \"bar\"\n[baz]: /baz-url\n\n[foo],\n[bar],\n[baz]\n"
+},
+{
+"name": "cm-218",
+"section": "Link reference definitions",
+"text": "[foo]\n\n> [foo]: /url\n"
+},
+{
+"name": "cm-219",
+"section": "Paragraphs",
+"text": "aaa\n\nbbb\n"
+},
+{
+"name": "cm-220",
+"section": "Paragraphs",
+"text": "aaa\nbbb\n\nccc\nddd\n"
+},
+{
+"name": "cm-221",
+"section": "Paragraphs",
+"text": "aaa\n\n\nbbb\n"
+},
+{
+"name": "cm-222",
+"section": "Paragraphs",
+"text": "  aaa\n bbb\n"
+},
+{
+"name": "cm-223",
+"section": "Paragraphs",
+"text": "aaa\n             bbb\n                                       ccc\n"
+},
+{
+"name": "cm-224",
+"section": "Paragraphs",
+"text": "   aaa\nbbb\n"
+},
+{
+"name": "cm-225",
+"section": "Paragraphs",
+"text": "    aaa\nbbb\n"
+},
+{
+"name": "cm-226",
+"section": "Paragraphs",
+"text": "aaa     \nbbb     \n"
+},
+{
+"name": "cm-227",
+"section": "Blank lines",
+"text": "  \n\naaa\n  \n\n# aaa\n\n  \n"
+},
+{
+"name": "cm-228",
+"section": "Block quotes",
+"text": "> # Foo\n> bar\n> baz\n"
+},
+{
+"name": "cm-229",
+"section": "Block quotes",
+"text": "># Foo\n>bar\n> baz\n"
+},
+{
+"name": "cm-230",
+"section": "Block quotes",
+"text": "   > # Foo\n   > bar\n > baz\n"
+},
+{
+"name": "cm-231",
+"section": "Block quotes",
+"text": "    > # Foo\n    > bar\n    > baz\n"
+},
+{
+"name": "cm-232",
+"section": "Block quotes",
+"text": "> # Foo\n> bar\nbaz\n"
+},
+{
+"name": "cm-233",
+"section": "Block quotes",
+"text": "> bar\nbaz\n> foo\n"
+},
+{
+"name": "cm-234",
+"section": "Block quotes",
+"text": "> foo\n---\n"
+},
+{
+"name": "cm-235",
+"section": "Block quotes",
+"text": "> - foo\n- bar\n"
+},
+{
+"name": "cm-236",
+"section": "Block quotes",
+"text": ">     foo\n    bar\n"
+},
+{
+"name": "cm-237",
+"section": "Block quotes",
+"text": "> ```\nfoo\n```\n"
+},
+{
+"name": "cm-238",
+"section": "Block quotes",
+"text": "> foo\n    - bar\n"
+},
+{
+"name": "cm-239",
+"section": "Block quotes",
+"text": ">\n"
+},
+{
+"name": "cm-240",
+"section": "Block quotes",
+"text": ">\n>  \n> \n"
+},
+{
+"name": "cm-241",
+"section": "Block quotes",
+"text": ">\n> foo\n>  \n"
+},
+{
+"name": "cm-242",
+"section": "Block quotes",
+"text": "> foo\n\n> bar\n"
+},
+{
+"name": "cm-243",
+"section": "Block quotes",
+"text": "> foo\n> bar\n"
+},
+{
+"name": "cm-244",
+"section": "Block quotes",
+"text": "> foo\n>\n> bar\n"
+},
+{
+"name": "cm-245",
+"section": "Block quotes",
+"text": "foo\n> bar\n"
+},
+{
+"name": "cm-246",
+"section": "Block quotes",
+"text": "> aaa\n***\n> bbb\n"
+},
+{
+"name": "cm-247",
+"section": "Block quotes",
+"text": "> bar\nbaz\n"
+},
+{
+"name": "cm-248",
+"section": "Block quotes",
+"text": "> bar\n\nbaz\n"
+},
+{
+"name": "cm-249",
+"section": "Block quotes",
+"text": "> bar\n>\nbaz\n"
+},
+{
+"name": "cm-250",
+"section": "Block quotes",
+"text": "> > > foo\nbar\n"
+},
+{
+"name": "cm-251",
+"section": "Block quotes",
+"text": ">>> foo\n> bar\n>>baz\n"
+},
+{
+"name": "cm-252",
+"section": "Block quotes",
+"text": ">     code\n\n>    not code\n"
+},
+{
+"name": "cm-253",
+"section": "List items",
+"text": "A paragraph\nwith two lines.\n\n    indented code\n\n> A block quote.\n"
+},
+{
+"name": "cm-254",
+"section": "List items",
+"text": "1.  A paragraph\n    with two lines.\n\n        indented code\n\n    > A block quote.\n"
+},
+{
+"name": "cm-255",
+"section": "List items",
+"text": "- one\n\n two\n"
+},
+{
+"name": "cm-256",
+"section": "List items",
+"text": "- one\n\n  two\n"
+},
+{
+"name": "cm-257",
+"section": "List items",
+"text": " -    one\n\n     two\n"
+},
+{
+"name": "cm-258",
+"section": "List items",
+"text": " -    one\n\n      two\n"
+},
+{
+"name": "cm-259",
+"section": "List items",
+"text": "   > > 1.  one\n>>\n>>     two\n"
+},
+{
+"name": "cm-260",
+"section": "List items",
+"text": ">>- one\n>>\n  >  > two\n"
+},
+{
+"name": "cm-261",
+"section": "List items",
+"text": "-one\n\n2.two\n"
+},
+{
+"name": "cm-262",
+"section": "List items",
+"text": "- foo\n\n\n  bar\n"
+},
+{
+"name": "cm-263",
+"section": "List items",
+"text": "1.  foo\n\n    ```\n    bar\n    ```\n\n    baz\n\n    > bam\n"
+},
+{
+"name": "cm-264",
+"section": "List items",
+"text": "- Foo\n\n      bar\n\n\n      baz\n"
+},
+{
+"name": "cm-265",
+"section": "List items",
+"text": "123456789. ok\n"
+},
+{
+"name": "cm-266",
+"section": "List items",
+"text": "1234567890. not ok\n"
+},
+{
+"name": "cm-267",
+"section": "List items",
+"text": "0. ok\n"
+},
+{
+"name": "cm-268",
+"section": "List items",
+"text": "003. ok\n"
+},
+{
+"name": "cm-269",
+"section": "List items",
+"text": "-1. not ok\n"
+},
+{
+"name": "cm-270",
+"section": "List items",
+"text": "- foo\n\n      bar\n"
+},
+{
+"name": "cm-271",
+"section": "List items",
+"text": "  10.  foo\n\n           bar\n"
+},
+{
+"name": "cm-272",
+"section": "List items",
+"text": "    indented code\n\nparagraph\n\n    more code\n"
+},
+{
+"name": "cm-273",
+"section": "List items",
+"text": "1.     indented code\n\n   paragraph\n\n       more code\n"
+},
+{
+"name": "cm-274",
+"section": "List items",
+"text": "1.      indented code\n\n   paragraph\n\n       more code\n"
+},
+{
+"name": "cm-275",
+"section": "List items",
+"text": "   foo\n\nbar\n"
+},
+{
+"name": "cm-276",
+"section": "List items",
+"text": "-    foo\n\n  bar\n"
+},
+{
+"name": "cm-277",
+"section": "List items",
+"text": "-  foo\n\n   bar\n"
+},
+{
+"name": "cm-278",
+"section": "List items",
+"text": "-\n  foo\n-\n  ```\n  bar\n  ```\n-\n      baz\n"
+},
+{
+"name": "cm-279",
+"section": "List items",
+"text": "-   \n  foo\n"
+},
+{
+"name": "cm-280",
+"section": "List items",
+"text": "-\n\n  foo\n"
+},
+{
+"name": "cm-281",
+"section": "List items",
+"text": "- foo\n-\n- bar\n"
+},
+{
+"name": "cm-282",
+"section": "List items",
+"text": "- foo\n-   \n- bar\n"
+},
+{
+"name": "cm-283",
+"section": "List items",
+"text": "1. foo\n2.\n3. bar\n"
+},
+{
+"name": "cm-284",
+"section": "List items",
+"text": "*\n"
+},
+{
+"name": "cm-285",
+"section": "List items",
+"text": "foo\n*\n\nfoo\n1.\n"
+},
+{
+"name": "cm-286",
+"section": "List items",
+"text": " 1.  A paragraph\n     with two lines.\n\n         indented code\n\n     > A block quote.\n"
+},
+{
+"name": "cm-287",
+"section": "List items",
+"text": "  1.  A paragraph\n      with two lines.\n\n          indented code\n\n      > A block quote.\n"
+},
+{
+"name": "cm-288",
+"section": "List items",
+"text": "   1.  A paragraph\n       with two lines.\n\n           indented code\n\n       > A block quote.\n"
+},
+{
+"name": "cm-289",
+"section": "List items",
+"text": "    1.  A paragraph\n        with two lines.\n\n            indented code\n\n        > A block quote.\n"
+},
+{
+"name": "cm-290",
+"section": "List items",
+"text": "  1.  A paragraph\nwith two lines.\n\n          indented code\n\n      > A block quote.\n"
+},
+{
+"name": "cm-291",
+"section": "List items",
+"text": "  1.  A paragraph\n    with two lines.\n"
+},
+{
+"name": "cm-292",
+"section": "List items",
+"text": "> 1. > Blockquote\ncontinued here.\n"
+},
+{
+"name": "cm-293",
+"section": "List items",
+"text": "> 1. > Blockquote\n> continued here.\n"
+},
+{
+"name": "cm-294",
+"section": "List items",
+"text": "- foo\n  - bar\n    - baz\n      - boo\n"
+},
+{
+"name": "cm-295",
+"section": "List items",
+"text": "- foo\n - bar\n  - baz\n   - boo\n"
+},
+{
+"name": "cm-296",
+"section": "List items",
+"text": "10) foo\n    - bar\n"
+},
+{
+"name": "cm-297",
+"section": "List items",
+"text": "10) foo\n   - bar\n"
+},
+{
+"name": "cm-298",
+"section": "List items",
+"text": "- - foo\n"
+},
+{
+"name": "cm-299",
+"section": "List items",
+"text": "1. - 2. foo\n"
+},
+{
+"name": "cm-300",
+"section": "List items",
+"text": "- # Foo\n- Bar\n  ---\n  baz\n"
+},
+{
+"name": "cm-301",
+"section": "Lists",
+"text": "- foo\n- bar\n+ baz\n"
+},
+{
+"name": "cm-302",
+"section": "Lists",
+"text": "1. foo\n2. bar\n3) baz\n"
+},
+{
+"name": "cm-303",
+"section": "Lists",
+"text": "Foo\n- bar\n- baz\n"
+},
+{
+"name": "cm-304",
+"section": "Lists",
+"text": "The number of windows in my house is\n14.  The number of doors is 6.\n"
+},
+{
+"name": "cm-305",
+"section": "Lists",
+"text": "The number of windows in my house is\n1.  The number of doors is 6.\n"
+},
+{
+"name": "cm-306",
+"section": "Lists",
+"text": "- foo\n\n- bar\n\n\n- baz\n"
+},
+{
+"name": "cm-307",
+"section": "Lists",
+"text": "- foo\n  - bar\n    - baz\n\n\n      bim\n"
+},
+{
+"name": "cm-308",
+"section": "Lists",
+"text": "- foo\n- bar\n\n<!-- -->\n\n- baz\n- bim\n"
+},
+{
+"name": "cm-309",
+"section": "Lists",
+"text": "-   foo\n\n    notcode\n\n-   foo\n\n<!-- -->\n\n    code\n"
+},
+{
+"name": "cm-310",
+"section": "Lists",
+"text": "- a\n - b\n  - c\n   - d\n  - e\n - f\n- g\n"
+},
+{
+"name": "cm-311",
+"section": "Lists",
+"text": "1. a\n\n  2. b\n\n   3. c\n"
+},
+{
+"name": "cm-312",
+"section": "Lists",
+"text": "- a\n - b\n  - c\n   - d\n    - e\n"
+},
+{
+"name": "cm-313",
+"section": "Lists",
+"text": "1. a\n\n  2. b\n\n    3. c\n"
+},
+{
+"name": "cm-314",
+"section": "Lists",
+"text": "- a\n- b\n\n- c\n"
+},
+{
+"name": "cm-315",
+"section": "Lists",
+"text": "* a\n*\n\n* c\n"
+},
+{
+"name": "cm-316",
+"section": "Lists",
+"text": "- a\n- b\n\n  c\n- d\n"
+},
+{
+"name": "cm-317",
+"section": "Lists",
+"text": "- a\n- b\n\n  [ref]: /url\n- d\n"
+},
+{
+"name": "cm-318",
+"section": "Lists",
+"text": "- a\n- ```\n  b\n\n\n  ```\n- c\n"
+},
+{
+"name": "cm-319",
+"section": "Lists",
+"text": "- a\n  - b\n\n    c\n- d\n"
+},
+{
+"name": "cm-320",
+"section": "Lists",
+"text": "* a\n  > b\n  >\n* c\n"
+},
+{
+"name": "cm-321",
+"section": "Lists",
+"text": "- a\n  > b\n  ```\n  c\n  ```\n- d\n"
+},
+{
+"name": "cm-322",
+"section": "Lists",
+"text": "- a\n"
+},
+{
+"name": "cm-323",
+"section": "Lists",
+"text": "- a\n  - b\n"
+},
+{
+"name": "cm-324",
+"section": "Lists",
+"text": "1. ```\n   foo\n   ```\n\n   bar\n"
+},
+{
+"name": "cm-325",
+"section": "Lists",
+"text": "* foo\n  * bar\n\n  baz\n"
+},
+{
+"name": "cm-326",
+"section": "Lists",
+"text": "- a\n  - b\n  - c\n\n- d\n  - e\n  - f\n"
+},
+{
+"name": "cm-327",
+"section": "Inlines",
+"text": "`hi`lo`\n"
+},
+{
+"name": "cm-328",
+"section": "Code spans",
+"text": "`foo`\n"
+},
+{
+"name": "cm-329",
+"section": "Code spans",
+"text": "`` foo ` bar ``\n"
+},
+{
+"name": "cm-330",
+"section": "Code spans",
+"text": "` `` `\n"
+},
+{
+"name": "cm-331",
+"section": "Code spans",
+"text": "`  ``  `\n"
+},
+{
+"name": "cm-332",
+"section": "Code spans",
+"text": "` a`\n"
+},
+{
+"name": "cm-333",
+"section": "Code spans",
+"text": "` b `\n"
+},
+{
+"name": "cm-334",
+"section": "Code spans",
+"text": "` `\n`  `\n"
+},
+{
+"name": "cm-335",
+"section": "Code spans",
+"text": "``\nfoo\nbar  \nbaz\n``\n"
+},
+{
+"name": "cm-336",
+"section": "Code spans",
+"text": "``\nfoo \n``\n"
+},
+{
+"name": "cm-337",
+"section": "Code spans",
+"text": "`foo   bar \nbaz`\n"
+},
+{
+"name": "cm-338",
+"section": "Code spans",
+"text": "`foo\\`bar`\n"
+},
+{
+"name": "cm-339",
+"section": "Code spans",
+"text": "``foo`bar``\n"
+},
+{
+"name": "cm-340",
+"section": "Code spans",
+"text": "` foo `` bar `\n"
+},
+{
+"name": "cm-341",
+"section": "Code spans",
+"text": "*foo`*`\n"
+},
+{
+"name": "cm-342",
+"section": "Code spans",
+"text": "[not a `link](/foo`)\n"
+},
+{
+"name": "cm-343",
+"section": "Code spans",
+"text": "`<a href=\"`\">`\n"
+},
+{
+"name": "cm-344",
+"section": "Code spans",
+"text": "<a href=\"`\">`\n"
+},
+{
+"name": "cm-345",
+"section": "Code spans",
+"text": "`<https://foo.bar.`baz>`\n"
+},
+{
+"name": "cm-346",
+"section": "Code spans",
+"text": "<https://foo.bar.`baz>`\n"
+},
+{
+"name": "cm-347",
+"section": "Code spans",
+"text": "```foo``\n"
+},
+{
+"name": "cm-348",
+"section": "Code spans",
+"text": "`foo\n"
+},
+{
+"name": "cm-349",
+"section": "Code spans",
+"text": "`foo``bar``\n"
+},
+{
+"name": "cm-350",
+"section": "Emphasis and strong emphasis",
+"text": "*foo bar*\n"
+},
+{
+"name": "cm-351",
+"section": "Emphasis and strong emphasis",
+"text": "a * foo bar*\n"
+},
+{
+"name": "cm-352",
+"section": "Emphasis and strong emphasis",
+"text": "a*\"foo\"*\n"
+},
+{
+"name": "cm-353",
+"section": "Emphasis and strong emphasis",
+"text": "* a *\n"
+},
+{
+"name": "cm-354",
+"section": "Emphasis and strong emphasis",
+"text": "*$*alpha.\n\n*£*bravo.\n\n*€*charlie.\n"
+},
+{
+"name": "cm-355",
+"section": "Emphasis and strong emphasis",
+"text": "foo*bar*\n"
+},
+{
+"name": "cm-356",
+"section": "Emphasis and strong emphasis",
+"text": "5*6*78\n"
+},
+{
+"name": "cm-357",
+"section": "Emphasis and strong emphasis",
+"text": "_foo bar_\n"
+},
+{
+"name": "cm-358",
+"section": "Emphasis and strong emphasis",
+"text": "_ foo bar_\n"
+},
+{
+"name": "cm-359",
+"section": "Emphasis and strong emphasis",
+"text": "a_\"foo\"_\n"
+},
+{
+"name": "cm-360",
+"section": "Emphasis and strong emphasis",
+"text": "foo_bar_\n"
+},
+{
+"name": "cm-361",
+"section": "Emphasis and strong emphasis",
+"text": "5_6_78\n"
+},
+{
+"name": "cm-362",
+"section": "Emphasis and strong emphasis",
+"text": "пристаням_стремятся_\n"
+},
+{
+"name": "cm-363",
+"section": "Emphasis and strong emphasis",
+"text": "aa_\"bb\"_cc\n"
+},
+{
+"name": "cm-364",
+"section": "Emphasis and strong emphasis",
+"text": "foo-_(bar)_\n"
+},
+{
+"name": "cm-365",
+"section": "Emphasis and strong emphasis",
+"text": "_foo*\n"
+},
+{
+"name": "cm-366",
+"section": "Emphasis and strong emphasis",
+"text": "*foo bar *\n"
+},
+{
+"name": "cm-367",
+"section": "Emphasis and strong emphasis",
+"text": "*foo bar\n*\n"
+},
+{
+"name": "cm-368",
+"section": "Emphasis and strong emphasis",
+"text": "*(*foo)\n"
+},
+{
+"name": "cm-369",
+"section": "Emphasis and strong emphasis",
+"text": "*(*foo*)*\n"
+},
+{
+"name": "cm-370",
+"section": "Emphasis and strong emphasis",
+"text": "*foo*bar\n"
+},
+{
+"name": "cm-371",
+"section": "Emphasis and strong emphasis",
+"text": "_foo bar _\n"
+},
+{
+"name": "cm-372",
+"section": "Emphasis and strong emphasis",
+"text": "_(_foo)\n"
+},
+{
+"name": "cm-373",
+"section": "Emphasis and strong emphasis",
+"text": "_(_foo_)_\n"
+},
+{
+"name": "cm-374",
+"section": "Emphasis and strong emphasis",
+"text": "_foo_bar\n"
+},
+{
+"name": "cm-375",
+"section": "Emphasis and strong emphasis",
+"text": "_пристаням_стремятся\n"
+},
+{
+"name": "cm-376",
+"section": "Emphasis and strong emphasis",
+"text": "_foo_bar_baz_\n"
+},
+{
+"name": "cm-377",
+"section": "Emphasis and strong emphasis",
+"text": "_(bar)_.\n"
+},
+{
+"name": "cm-378",
+"section": "Emphasis and strong emphasis",
+"text": "**foo bar**\n"
+},
+{
+"name": "cm-379",
+"section": "Emphasis and strong emphasis",
+"text": "** foo bar**\n"
+},
+{
+"name": "cm-380",
+"section": "Emphasis and strong emphasis",
+"text": "a**\"foo\"**\n"
+},
+{
+"name": "cm-381",
+"section": "Emphasis and strong emphasis",
+"text": "foo**bar**\n"
+},
+{
+"name": "cm-382",
+"section": "Emphasis and strong emphasis",
+"text": "__foo bar__\n"
+},
+{
+"name": "cm-383",
+"section": "Emphasis and strong emphasis",
+"text": "__ foo bar__\n"
+},
+{
+"name": "cm-384",
+"section": "Emphasis and strong emphasis",
+"text": "__\nfoo bar__\n"
+},
+{
+"name": "cm-385",
+"section": "Emphasis and strong emphasis",
+"text": "a__\"foo\"__\n"
+},
+{
+"name": "cm-386",
+"section": "Emphasis and strong emphasis",
+"text": "foo__bar__\n"
+},
+{
+"name": "cm-387",
+"section": "Emphasis and strong emphasis",
+"text": "5__6__78\n"
+},
+{
+"name": "cm-388",
+"section": "Emphasis and strong emphasis",
+"text": "пристаням__стремятся__\n"
+},
+{
+"name": "cm-389",
+"section": "Emphasis and strong emphasis",
+"text": "__foo, __bar__, baz__\n"
+},
+{
+"name": "cm-390",
+"section": "Emphasis and strong emphasis",
+"text": "foo-__(bar)__\n"
+},
+{
+"name": "cm-391",
+"section": "Emphasis and strong emphasis",
+"text": "**foo bar **\n"
+},
+{
+"name": "cm-392",
+"section": "Emphasis and strong emphasis",
+"text": "**(**foo)\n"
+},
+{
+"name": "cm-393",
+"section": "Emphasis and strong emphasis",
+"text": "*(**foo**)*\n"
+},
+{
+"name": "cm-394",
+"section": "Emphasis and strong emphasis",
+"text": "**Gomphocarpus (*Gomphocarpus physocarpus*, syn.\n*Asclepias physocarpa*)**\n"
+},
+{
+"name": "cm-395",
+"section": "Emphasis and strong emphasis",
+"text": "**foo \"*bar*\" foo**\n"
+},
+{
+"name": "cm-396",
+"section": "Emphasis and strong emphasis",
+"text": "**foo**bar\n"
+},
+{
+"name": "cm-397",
+"section": "Emphasis and strong emphasis",
+"text": "__foo bar __\n"
+},
+{
+"name": "cm-398",
+"section": "Emphasis and strong emphasis",
+"text": "__(__foo)\n"
+},
+{
+"name": "cm-399",
+"section": "Emphasis and strong emphasis",
+"text": "_(__foo__)_\n"
+},
+{
+"name": "cm-400",
+"section": "Emphasis and strong emphasis",
+"text": "__foo__bar\n"
+},
+{
+"name": "cm-401",
+"section": "Emphasis and strong emphasis",
+"text": "__пристаням__стремятся\n"
+},
+{
+"name": "cm-402",
+"section": "Emphasis and strong emphasis",
+"text": "__foo__bar__baz__\n"
+},
+{
+"name": "cm-403",
+"section": "Emphasis and strong emphasis",
+"text": "__(bar)__.\n"
+},
+{
+"name": "cm-404",
+"section": "Emphasis and strong emphasis",
+"text": "*foo [bar](/url)*\n"
+},
+{
+"name": "cm-405",
+"section": "Emphasis and strong emphasis",
+"text": "*foo\nbar*\n"
+},
+{
+"name": "cm-406",
+"section": "Emphasis and strong emphasis",
+"text": "_foo __bar__ baz_\n"
+},
+{
+"name": "cm-407",
+"section": "Emphasis and strong emphasis",
+"text": "_foo _bar_ baz_\n"
+},
+{
+"name": "cm-408",
+"section": "Emphasis and strong emphasis",
+"text": "__foo_ bar_\n"
+},
+{
+"name": "cm-409",
+"section": "Emphasis and strong emphasis",
+"text": "*foo *bar**\n"
+},
+{
+"name": "cm-410",
+"section": "Emphasis and strong emphasis",
+"text": "*foo **bar** baz*\n"
+},
+{
+"name": "cm-411",
+"section": "Emphasis and strong emphasis",
+"text": "*foo**bar**baz*\n"
+},
+{
+"name": "cm-412",
+"section": "Emphasis and strong emphasis",
+"text": "*foo**bar*\n"
+},
+{
+"name": "cm-413",
+"section": "Emphasis and strong emphasis",
+"text": "***foo** bar*\n"
+},
+{
+"name": "cm-414",
+"section": "Emphasis and strong emphasis",
+"text": "*foo **bar***\n"
+},
+{
+"name": "cm-415",
+"section": "Emphasis and strong emphasis",
+"text": "*foo**bar***\n"
+},
+{
+"name": "cm-416",
+"section": "Emphasis and strong emphasis",
+"text": "foo***bar***baz\n"
+},
+{
+"name": "cm-417",
+"section": "Emphasis and strong emphasis",
+"text": "foo******bar*********baz\n"
+},
+{
+"name": "cm-418",
+"section": "Emphasis and strong emphasis",
+"text": "*foo **bar *baz* bim** bop*\n"
+},
+{
+"name": "cm-419",
+"section": "Emphasis and strong emphasis",
+"text": "*foo [*bar*](/url)*\n"
+},
+{
+"name": "cm-420",
+"section": "Emphasis and strong emphasis",
+"text": "** is not an empty emphasis\n"
+},
+{
+"name": "cm-421",
+"section": "Emphasis and strong emphasis",
+"text": "**** is not an empty strong emphasis\n"
+},
+{
+"name": "cm-422",
+"section": "Emphasis and strong emphasis",
+"text": "**foo [bar](/url)**\n"
+},
+{
+"name": "cm-423",
+"section": "Emphasis and strong emphasis",
+"text": "**foo\nbar**\n"
+},
+{
+"name": "cm-424",
+"section": "Emphasis and strong emphasis",
+"text": "__foo _bar_ baz__\n"
+},
+{
+"name": "cm-425",
+"section": "Emphasis and strong emphasis",
+"text": "__foo __bar__ baz__\n"
+},
+{
+"name": "cm-426",
+"section": "Emphasis and strong emphasis",
+"text": "____foo__ bar__\n"
+},
+{
+"name": "cm-427",
+"section": "Emphasis and strong emphasis",
+"text": "**foo **bar****\n"
+},
+{
+"name": "cm-428",
+"section": "Emphasis and strong emphasis",
+"text": "**foo *bar* baz**\n"
+},
+{
+"name": "cm-429",
+"section": "Emphasis and strong emphasis",
+"text": "**foo*bar*baz**\n"
+},
+{
+"name": "cm-430",
+"section": "Emphasis and strong emphasis",
+"text": "***foo* bar**\n"
+},
+{
+"name": "cm-431",
+"section": "Emphasis and strong emphasis",
+"text": "**foo *bar***\n"
+},
+{
+"name": "cm-432",
+"section": "Emphasis and strong emphasis",
+"text": "**foo *bar **baz**\nbim* bop**\n"
+},
+{
+"name": "cm-433",
+"section": "Emphasis and strong emphasis",
+"text": "**foo [*bar*](/url)**\n"
+},
+{
+"name": "cm-434",
+"section": "Emphasis and strong emphasis",
+"text": "__ is not an empty emphasis\n"
+},
+{
+"name": "cm-435",
+"section": "Emphasis and strong emphasis",
+"text": "____ is not an empty strong emphasis\n"
+},
+{
+"name": "cm-436",
+"section": "Emphasis and strong emphasis",
+"text": "foo ***\n"
+},
+{
+"name": "cm-437",
+"section": "Emphasis and strong emphasis",
+"text": "foo *\\**\n"
+},
+{
+"name": "cm-438",
+"section": "Emphasis and strong emphasis",
+"text": "foo *_*\n"
+},
+{
+"name": "cm-439",
+"section": "Emphasis and strong emphasis",
+"text": "foo *****\n"
+},
+{
+"name": "cm-440",
+"section": "Emphasis and strong emphasis",
+"text": "foo **\\***\n"
+},
+{
+"name": "cm-441",
+"section": "Emphasis and strong emphasis",
+"text": "foo **_**\n"
+},
+{
+"name": "cm-442",
+"section": "Emphasis and strong emphasis",
+"text": "**foo*\n"
+},
+{
+"name": "cm-443",
+"section": "Emphasis and strong emphasis",
+"text": "*foo**\n"
+},
+{
+"name": "cm-444",
+"section": "Emphasis and strong emphasis",
+"text": "***foo**\n"
+},
+{
+"name": "cm-445",
+"section": "Emphasis and strong emphasis",
+"text": "****foo*\n"
+},
+{
+"name": "cm-446",
+"section": "Emphasis and strong emphasis",
+"text": "**foo***\n"
+},
+{
+"name": "cm-447",
+"section": "Emphasis and strong emphasis",
+"text": "*foo****\n"
+},
+{
+"name": "cm-448",
+"section": "Emphasis and strong emphasis",
+"text": "foo ___\n"
+},
+{
+"name": "cm-449",
+"section": "Emphasis and strong emphasis",
+"text": "foo _\\__\n"
+},
+{
+"name": "cm-450",
+"section": "Emphasis and strong emphasis",
+"text": "foo _*_\n"
+},
+{
+"name": "cm-451",
+"section": "Emphasis and strong emphasis",
+"text": "foo _____\n"
+},
+{
+"name": "cm-452",
+"section": "Emphasis and strong emphasis",
+"text": "foo __\\___\n"
+},
+{
+"name": "cm-453",
+"section": "Emphasis and strong emphasis",
+"text": "foo __*__\n"
+},
+{
+"name": "cm-454",
+"section": "Emphasis and strong emphasis",
+"text": "__foo_\n"
+},
+{
+"name": "cm-455",
+"section": "Emphasis and strong emphasis",
+"text": "_foo__\n"
+},
+{
+"name": "cm-456",
+"section": "Emphasis and strong emphasis",
+"text": "___foo__\n"
+},
+{
+"name": "cm-457",
+"section": "Emphasis and strong emphasis",
+"text": "____foo_\n"
+},
+{
+"name": "cm-458",
+"section": "Emphasis and strong emphasis",
+"text": "__foo___\n"
+},
+{
+"name": "cm-459",
+"section": "Emphasis and strong emphasis",
+"text": "_foo____\n"
+},
+{
+"name": "cm-460",
+"section": "Emphasis and strong emphasis",
+"text": "**foo**\n"
+},
+{
+"name": "cm-461",
+"section": "Emphasis and strong emphasis",
+"text": "*_foo_*\n"
+},
+{
+"name": "cm-462",
+"section": "Emphasis and strong emphasis",
+"text": "__foo__\n"
+},
+{
+"name": "cm-463",
+"section": "Emphasis and strong emphasis",
+"text": "_*foo*_\n"
+},
+{
+"name": "cm-464",
+"section": "Emphasis and strong emphasis",
+"text": "****foo****\n"
+},
+{
+"name": "cm-465",
+"section": "Emphasis and strong emphasis",
+"text": "____foo____\n"
+},
+{
+"name": "cm-466",
+"section": "Emphasis and strong emphasis",
+"text": "******foo******\n"
+},
+{
+"name": "cm-467",
+"section": "Emphasis and strong emphasis",
+"text": "***foo***\n"
+},
+{
+"name": "cm-468",
+"section": "Emphasis and strong emphasis",
+"text": "_____foo_____\n"
+},
+{
+"name": "cm-469",
+"section": "Emphasis and strong emphasis",
+"text": "*foo _bar* baz_\n"
+},
+{
+"name": "cm-470",
+"section": "Emphasis and strong emphasis",
+"text": "*foo __bar *baz bim__ bam*\n"
+},
+{
+"name": "cm-471",
+"section": "Emphasis and strong emphasis",
+"text": "**foo **bar baz**\n"
+},
+{
+"name": "cm-472",
+"section": "Emphasis and strong emphasis",
+"text": "*foo *bar baz*\n"
+},
+{
+"name": "cm-473",
+"section": "Emphasis and strong emphasis",
+"text": "*[bar*](/url)\n"
+},
+{
+"name": "cm-474",
+"section": "Emphasis and strong emphasis",
+"text": "_foo [bar_](/url)\n"
+},
+{
+"name": "cm-475",
+"section": "Emphasis and strong emphasis",
+"text": "*<img src=\"foo\" title=\"*\"/>\n"
+},
+{
+"name": "cm-476",
+"section": "Emphasis and strong emphasis",
+"text": "**<a href=\"**\">\n"
+},
+{
+"name": "cm-477",
+"section": "Emphasis and strong emphasis",
+"text": "__<a href=\"__\">\n"
+},
+{
+"name": "cm-478",
+"section": "Emphasis and strong emphasis",
+"text": "*a `*`*\n"
+},
+{
+"name": "cm-479",
+"section": "Emphasis and strong emphasis",
+"text": "_a `_`_\n"
+},
+{
+"name": "cm-480",
+"section": "Emphasis and strong emphasis",
+"text": "**a<https://foo.bar/?q=**>\n"
+},
+{
+"name": "cm-481",
+"section": "Emphasis and strong emphasis",
+"text": "__a<https://foo.bar/?q=__>\n"
+},
+{
+"name": "cm-482",
+"section": "Links",
+"text": "[link](/uri \"title\")\n"
+},
+{
+"name": "cm-483",
+"section": "Links",
+"text": "[link](/uri)\n"
+},
+{
+"name": "cm-484",
+"section": "Links",
+"text": "[](./target.md)\n"
+},
+{
+"name": "cm-485",
+"section": "Links",
+"text": "[link]()\n"
+},
+{
+"name": "cm-486",
+"section": "Links",
+"text": "[link](<>)\n"
+},
+{
+"name": "cm-487",
+"section": "Links",
+"text": "[]()\n"
+},
+{
+"name": "cm-488",
+"section": "Links",
+"text": "[link](/my uri)\n"
+},
+{
+"name": "cm-489",
+"section": "Links",
+"text": "[link](</my uri>)\n"
+},
+{
+"name": "cm-490",
+"section": "Links",
+"text": "[link](foo\nbar)\n"
+},
+{
+"name": "cm-491",
+"section": "Links",
+"text": "[link](<foo\nbar>)\n"
+},
+{
+"name": "cm-492",
+"section": "Links",
+"text": "[a](<b)c>)\n"
+},
+{
+"name": "cm-493",
+"section": "Links",
+"text": "[link](<foo\\>)\n"
+},
+{
+"name": "cm-494",
+"section": "Links",
+"text": "[a](<b)c\n[a](<b)c>\n[a](<b>c)\n"
+},
+{
+"name": "cm-495",
+"section": "Links",
+"text": "[link](\\(foo\\))\n"
+},
+{
+"name": "cm-496",
+"section": "Links",
+"text": "[link](foo(and(bar)))\n"
+},
+{
+"name": "cm-497",
+"section": "Links",
+"text": "[link](foo(and(bar))\n"
+},
+{
+"name": "cm-498",
+"section": "Links",
+"text": "[link](foo\\(and\\(bar\\))\n"
+},
+{
+"name": "cm-499",
+"section": "Links",
+"text": "[link](<foo(and(bar)>)\n"
+},
+{
+"name": "cm-500",
+"section": "Links",
+"text": "[link](foo\\)\\:)\n"
+},
+{
+"name": "cm-501",
+"section": "Links",
+"text": "[link](#fragment)\n\n[link](https://example.com#fragment)\n\n[link](https://example.com?foo=3#frag)\n"
+},
+{
+"name": "cm-502",
+"section": "Links",
+"text": "[link](foo\\bar)\n"
+},
+{
+"name": "cm-503",
+"section": "Links",
+"text": "[link](foo%20b&auml;)\n"
+},
+{
+"name": "cm-504",
+"section": "Links",
+"text": "[link](\"title\")\n"
+},
+{
+"name": "cm-505",
+"section": "Links",
+"text": "[link](/url \"title\")\n[link](/url 'title')\n[link](/url (title))\n"
+},
+{
+"name": "cm-506",
+"section": "Links",
+"text": "[link](/url \"title \\\"&quot;\")\n"
+},
+{
+"name": "cm-507",
+"section": "Links",
+"text": "[link](/url \"title\")\n"
+},
+{
+"name": "cm-508",
+"section": "Links",
+"text": "[link](/url \"title \"and\" title\")\n"
+},
+{
+"name": "cm-509",
+"section": "Links",
+"text": "[link](/url 'title \"and\" title')\n"
+},
+{
+"name": "cm-510",
+"section": "Links",
+"text": "[link](   /uri\n  \"title\"  )\n"
+},
+{
+"name": "cm-511",
+"section": "Links",
+"text": "[link] (/uri)\n"
+},
+{
+"name": "cm-512",
+"section": "Links",
+"text": "[link [foo [bar]]](/uri)\n"
+},
+{
+"name": "cm-513",
+"section": "Links",
+"text": "[link] bar](/uri)\n"
+},
+{
+"name": "cm-514",
+"section": "Links",
+"text": "[link [bar](/uri)\n"
+},
+{
+"name": "cm-515",
+"section": "Links",
+"text": "[link \\[bar](/uri)\n"
+},
+{
+"name": "cm-516",
+"section": "Links",
+"text": "[link *foo **bar** `#`*](/uri)\n"
+},
+{
+"name": "cm-517",
+"section": "Links",
+"text": "[![moon](moon.jpg)](/uri)\n"
+},
+{
+"name": "cm-518",
+"section": "Links",
+"text": "[foo [bar](/uri)](/uri)\n"
+},
+{
+"name": "cm-519",
+"section": "Links",
+"text": "[foo *[bar [baz](/uri)](/uri)*](/uri)\n"
+},
+{
+"name": "cm-520",
+"section": "Links",
+"text": "![[[foo](uri1)](uri2)](uri3)\n"
+},
+{
+"name": "cm-521",
+"section": "Links",
+"text": "*[foo*](/uri)\n"
+},
+{
+"name": "cm-522",
+"section": "Links",
+"text": "[foo *bar](baz*)\n"
+},
+{
+"name": "cm-523",
+"section": "Links",
+"text": "*foo [bar* baz]\n"
+},
+{
+"name": "cm-524",
+"section": "Links",
+"text": "[foo <bar attr=\"](baz)\">\n"
+},
+{
+"name": "cm-525",
+"section": "Links",
+"text": "[foo`](/uri)`\n"
+},
+{
+"name": "cm-526",
+"section": "Links",
+"text": "[foo<https://example.com/?search=](uri)>\n"
+},
+{
+"name": "cm-527",
+"section": "Links",
+"text": "[foo][bar]\n\n[bar]: /url \"title\"\n"
+},
+{
+"name": "cm-528",
+"section": "Links",
+"text": "[link [foo [bar]]][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-529",
+"section": "Links",
+"text": "[link \\[bar][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-530",
+"section": "Links",
+"text": "[link *foo **bar** `#`*][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-531",
+"section": "Links",
+"text": "[![moon](moon.jpg)][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-532",
+"section": "Links",
+"text": "[foo [bar](/uri)][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-533",
+"section": "Links",
+"text": "[foo *bar [baz][ref]*][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-534",
+"section": "Links",
+"text": "*[foo*][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-535",
+"section": "Links",
+"text": "[foo *bar][ref]*\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-536",
+"section": "Links",
+"text": "[foo <bar attr=\"][ref]\">\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-537",
+"section": "Links",
+"text": "[foo`][ref]`\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-538",
+"section": "Links",
+"text": "[foo<https://example.com/?search=][ref]>\n\n[ref]: /uri\n"
+},
+{
+"name": "cm-539",
+"section": "Links",
+"text": "[foo][BaR]\n\n[bar]: /url \"title\"\n"
+},
+{
+"name": "cm-540",
+"section": "Links",
+"text": "[ẞ]\n\n[SS]: /url\n"
+},
+{
+"name": "cm-541",
+"section": "Links",
+"text": "[Foo\n  bar]: /url\n\n[Baz][Foo bar]\n"
+},
+{
+"name": "cm-542",
+"section": "Links",
+"text": "[foo] [bar]\n\n[bar]: /url \"title\"\n"
+},
+{
+"name": "cm-543",
+"section": "Links",
+"text": "[foo]\n[bar]\n\n[bar]: /url \"title\"\n"
+},
+{
+"name": "cm-544",
+"section": "Links",
+"text": "[foo]: /url1\n\n[foo]: /url2\n\n[bar][foo]\n"
+},
+{
+"name": "cm-545",
+"section": "Links",
+"text": "[bar][foo\\!]\n\n[foo!]: /url\n"
+},
+{
+"name": "cm-546",
+"section": "Links",
+"text": "[foo][ref[]\n\n[ref[]: /uri\n"
+},
+{
+"name": "cm-547",
+"section": "Links",
+"text": "[foo][ref[bar]]\n\n[ref[bar]]: /uri\n"
+},
+{
+"name": "cm-548",
+"section": "Links",
+"text": "[[[foo]]]\n\n[[[foo]]]: /url\n"
+},
+{
+"name": "cm-549",
+"section": "Links",
+"text": "[foo][ref\\[]\n\n[ref\\[]: /uri\n"
+},
+{
+"name": "cm-550",
+"section": "Links",
+"text": "[bar\\\\]: /uri\n\n[bar\\\\]\n"
+},
+{
+"name": "cm-551",
+"section": "Links",
+"text": "[]\n\n[]: /uri\n"
+},
+{
+"name": "cm-552",
+"section": "Links",
+"text": "[\n ]\n\n[\n ]: /uri\n"
+},
+{
+"name": "cm-553",
+"section": "Links",
+"text": "[foo][]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-554",
+"section": "Links",
+"text": "[*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n"
+},
+{
+"name": "cm-555",
+"section": "Links",
+"text": "[Foo][]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-556",
+"section": "Links",
+"text": "[foo] \n[]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-557",
+"section": "Links",
+"text": "[foo]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-558",
+"section": "Links",
+"text": "[*foo* bar]\n\n[*foo* bar]: /url \"title\"\n"
+},
+{
+"name": "cm-559",
+"section": "Links",
+"text": "[[*foo* bar]]\n\n[*foo* bar]: /url \"title\"\n"
+},
+{
+"name": "cm-560",
+"section": "Links",
+"text": "[[bar [foo]\n\n[foo]: /url\n"
+},
+{
+"name": "cm-561",
+"section": "Links",
+"text": "[Foo]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-562",
+"section": "Links",
+"text": "[foo] bar\n\n[foo]: /url\n"
+},
+{
+"name": "cm-563",
+"section": "Links",
+"text": "\\[foo]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-564",
+"section": "Links",
+"text": "[foo*]: /url\n\n*[foo*]\n"
+},
+{
+"name": "cm-565",
+"section": "Links",
+"text": "[foo][bar]\n\n[foo]: /url1\n[bar]: /url2\n"
+},
+{
+"name": "cm-566",
+"section": "Links",
+"text": "[foo][]\n\n[foo]: /url1\n"
+},
+{
+"name": "cm-567",
+"section": "Links",
+"text": "[foo]()\n\n[foo]: /url1\n"
+},
+{
+"name": "cm-568",
+"section": "Links",
+"text": "[foo](not a link)\n\n[foo]: /url1\n"
+},
+{
+"name": "cm-569",
+"section": "Links",
+"text": "[foo][bar][baz]\n\n[baz]: /url\n"
+},
+{
+"name": "cm-570",
+"section": "Links",
+"text": "[foo][bar][baz]\n\n[baz]: /url1\n[bar]: /url2\n"
+},
+{
+"name": "cm-571",
+"section": "Links",
+"text": "[foo][bar][baz]\n\n[baz]: /url1\n[foo]: /url2\n"
+},
+{
+"name": "cm-572",
+"section": "Images",
+"text": "![foo](/url \"title\")\n"
+},
+{
+"name": "cm-573",
+"section": "Images",
+"text": "![foo *bar*]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n"
+},
+{
+"name": "cm-574",
+"section": "Images",
+"text": "![foo ![bar](/url)](/url2)\n"
+},
+{
+"name": "cm-575",
+"section": "Images",
+"text": "![foo [bar](/url)](/url2)\n"
+},
+{
+"name": "cm-576",
+"section": "Images",
+"text": "![foo *bar*][]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n"
+},
+{
+"name": "cm-577",
+"section": "Images",
+"text": "![foo *bar*][foobar]\n\n[FOOBAR]: train.jpg \"train & tracks\"\n"
+},
+{
+"name": "cm-578",
+"section": "Images",
+"text": "![foo](train.jpg)\n"
+},
+{
+"name": "cm-579",
+"section": "Images",
+"text": "My ![foo bar](/path/to/train.jpg  \"title\"   )\n"
+},
+{
+"name": "cm-580",
+"section": "Images",
+"text": "![foo](<url>)\n"
+},
+{
+"name": "cm-581",
+"section": "Images",
+"text": "![](/url)\n"
+},
+{
+"name": "cm-582",
+"section": "Images",
+"text": "![foo][bar]\n\n[bar]: /url\n"
+},
+{
+"name": "cm-583",
+"section": "Images",
+"text": "![foo][bar]\n\n[BAR]: /url\n"
+},
+{
+"name": "cm-584",
+"section": "Images",
+"text": "![foo][]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-585",
+"section": "Images",
+"text": "![*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n"
+},
+{
+"name": "cm-586",
+"section": "Images",
+"text": "![Foo][]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-587",
+"section": "Images",
+"text": "![foo] \n[]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-588",
+"section": "Images",
+"text": "![foo]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-589",
+"section": "Images",
+"text": "![*foo* bar]\n\n[*foo* bar]: /url \"title\"\n"
+},
+{
+"name": "cm-590",
+"section": "Images",
+"text": "![[foo]]\n\n[[foo]]: /url \"title\"\n"
+},
+{
+"name": "cm-591",
+"section": "Images",
+"text": "![Foo]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-592",
+"section": "Images",
+"text": "!\\[foo]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-593",
+"section": "Images",
+"text": "\\![foo]\n\n[foo]: /url \"title\"\n"
+},
+{
+"name": "cm-594",
+"section": "Autolinks",
+"text": "<http://foo.bar.baz>\n"
+},
+{
+"name": "cm-595",
+"section": "Autolinks",
+"text": "<https://foo.bar.baz/test?q=hello&id=22&boolean>\n"
+},
+{
+"name": "cm-596",
+"section": "Autolinks",
+"text": "<irc://foo.bar:2233/baz>\n"
+},
+{
+"name": "cm-597",
+"section": "Autolinks",
+"text": "<MAILTO:FOO@BAR.BAZ>\n"
+},
+{
+"name": "cm-598",
+"section": "Autolinks",
+"text": "<a+b+c:d>\n"
+},
+{
+"name": "cm-599",
+"section": "Autolinks",
+"text": "<made-up-scheme://foo,bar>\n"
+},
+{
+"name": "cm-600",
+"section": "Autolinks",
+"text": "<https://../>\n"
+},
+{
+"name": "cm-601",
+"section": "Autolinks",
+"text": "<localhost:5001/foo>\n"
+},
+{
+"name": "cm-602",
+"section": "Autolinks",
+"text": "<https://foo.bar/baz bim>\n"
+},
+{
+"name": "cm-603",
+"section": "Autolinks",
+"text": "<https://example.com/\\[\\>\n"
+},
+{
+"name": "cm-604",
+"section": "Autolinks",
+"text": "<foo@bar.example.com>\n"
+},
+{
+"name": "cm-605",
+"section": "Autolinks",
+"text": "<foo+special@Bar.baz-bar0.com>\n"
+},
+{
+"name": "cm-606",
+"section": "Autolinks",
+"text": "<foo\\+@bar.example.com>\n"
+},
+{
+"name": "cm-607",
+"section": "Autolinks",
+"text": "<>\n"
+},
+{
+"name": "cm-608",
+"section": "Autolinks",
+"text": "< https://foo.bar >\n"
+},
+{
+"name": "cm-609",
+"section": "Autolinks",
+"text": "<m:abc>\n"
+},
+{
+"name": "cm-610",
+"section": "Autolinks",
+"text": "<foo.bar.baz>\n"
+},
+{
+"name": "cm-611",
+"section": "Autolinks",
+"text": "https://example.com\n"
+},
+{
+"name": "cm-612",
+"section": "Autolinks",
+"text": "foo@bar.example.com\n"
+},
+{
+"name": "cm-613",
+"section": "Raw HTML",
+"text": "<a><bab><c2c>\n"
+},
+{
+"name": "cm-614",
+"section": "Raw HTML",
+"text": "<a/><b2/>\n"
+},
+{
+"name": "cm-615",
+"section": "Raw HTML",
+"text": "<a  /><b2\ndata=\"foo\" >\n"
+},
+{
+"name": "cm-616",
+"section": "Raw HTML",
+"text": "<a foo=\"bar\" bam = 'baz <em>\"</em>'\n_boolean zoop:33=zoop:33 />\n"
+},
+{
+"name": "cm-617",
+"section": "Raw HTML",
+"text": "Foo <responsive-image src=\"foo.jpg\" />\n"
+},
+{
+"name": "cm-618",
+"section": "Raw HTML",
+"text": "<33> <__>\n"
+},
+{
+"name": "cm-619",
+"section": "Raw HTML",
+"text": "<a h*#ref=\"hi\">\n"
+},
+{
+"name": "cm-620",
+"section": "Raw HTML",
+"text": "<a href=\"hi'> <a href=hi'>\n"
+},
+{
+"name": "cm-621",
+"section": "Raw HTML",
+"text": "< a><\nfoo><bar/ >\n<foo bar=baz\nbim!bop />\n"
+},
+{
+"name": "cm-622",
+"section": "Raw HTML",
+"text": "<a href='bar'title=title>\n"
+},
+{
+"name": "cm-623",
+"section": "Raw HTML",
+"text": "</a></foo >\n"
+},
+{
+"name": "cm-624",
+"section": "Raw HTML",
+"text": "</a href=\"foo\">\n"
+},
+{
+"name": "cm-625",
+"section": "Raw HTML",
+"text": "foo <!-- this is a --\ncomment - with hyphens -->\n"
+},
+{
+"name": "cm-626",
+"section": "Raw HTML",
+"text": "foo <!--> foo -->\n\nfoo <!---> foo -->\n"
+},
+{
+"name": "cm-627",
+"section": "Raw HTML",
+"text": "foo <?php echo $a; ?>\n"
+},
+{
+"name": "cm-628",
+"section": "Raw HTML",
+"text": "foo <!ELEMENT br EMPTY>\n"
+},
+{
+"name": "cm-629",
+"section": "Raw HTML",
+"text": "foo <![CDATA[>&<]]>\n"
+},
+{
+"name": "cm-630",
+"section": "Raw HTML",
+"text": "foo <a href=\"&ouml;\">\n"
+},
+{
+"name": "cm-631",
+"section": "Raw HTML",
+"text": "foo <a href=\"\\*\">\n"
+},
+{
+"name": "cm-632",
+"section": "Raw HTML",
+"text": "<a href=\"\\\"\">\n"
+},
+{
+"name": "cm-633",
+"section": "Hard line breaks",
+"text": "foo  \nbaz\n"
+},
+{
+"name": "cm-634",
+"section": "Hard line breaks",
+"text": "foo\\\nbaz\n"
+},
+{
+"name": "cm-635",
+"section": "Hard line breaks",
+"text": "foo       \nbaz\n"
+},
+{
+"name": "cm-636",
+"section": "Hard line breaks",
+"text": "foo  \n     bar\n"
+},
+{
+"name": "cm-637",
+"section": "Hard line breaks",
+"text": "foo\\\n     bar\n"
+},
+{
+"name": "cm-638",
+"section": "Hard line breaks",
+"text": "*foo  \nbar*\n"
+},
+{
+"name": "cm-639",
+"section": "Hard line breaks",
+"text": "*foo\\\nbar*\n"
+},
+{
+"name": "cm-640",
+"section": "Hard line breaks",
+"text": "`code  \nspan`\n"
+},
+{
+"name": "cm-641",
+"section": "Hard line breaks",
+"text": "`code\\\nspan`\n"
+},
+{
+"name": "cm-642",
+"section": "Hard line breaks",
+"text": "<a href=\"foo  \nbar\">\n"
+},
+{
+"name": "cm-643",
+"section": "Hard line breaks",
+"text": "<a href=\"foo\\\nbar\">\n"
+},
+{
+"name": "cm-644",
+"section": "Hard line breaks",
+"text": "foo\\\n"
+},
+{
+"name": "cm-645",
+"section": "Hard line breaks",
+"text": "foo  \n"
+},
+{
+"name": "cm-646",
+"section": "Hard line breaks",
+"text": "### foo\\\n"
+},
+{
+"name": "cm-647",
+"section": "Hard line breaks",
+"text": "### foo  \n"
+},
+{
+"name": "cm-648",
+"section": "Soft line breaks",
+"text": "foo\nbaz\n"
+},
+{
+"name": "cm-649",
+"section": "Soft line breaks",
+"text": "foo \n baz\n"
+},
+{
+"name": "cm-650",
+"section": "Textual content",
+"text": "hello $.;'there\n"
+},
+{
+"name": "cm-651",
+"section": "Textual content",
+"text": "Foo χρῆν\n"
+},
+{
+"name": "cm-652",
+"section": "Textual content",
+"text": "Multiple     spaces\n"
+},
+{
+"name": "gfm-1",
+"section": "GFM",
+"text": "| foo | bar |\n| --- | --- |\n| baz | bim |\n"
+},
+{
+"name": "gfm-2",
+"section": "GFM",
+"text": "| abc | defghi |\n:-: | -----------:\nbar | baz\n"
+},
+{
+"name": "gfm-3",
+"section": "GFM",
+"text": "| f\\|oo  |\n| ------ |\n| b `\\|` az |\n| b **\\|** im |\n"
+},
+{
+"name": "gfm-4",
+"section": "GFM",
+"text": "| abc | def |\n| --- | --- |\n| bar | baz |\n> bar\n"
+},
+{
+"name": "gfm-5",
+"section": "GFM",
+"text": "| abc | def |\n| --- | --- |\n| bar | baz |\nbar\n\nbar\n"
+},
+{
+"name": "gfm-6",
+"section": "GFM",
+"text": "| abc | def |\n| --- |\n| bar |\n"
+},
+{
+"name": "gfm-7",
+"section": "GFM",
+"text": "| abc | def |\n| --- | --- |\n| bar |\n| bar | baz | boo |\n"
+},
+{
+"name": "gfm-8",
+"section": "GFM",
+"text": "| abc | def |\n| --- | --- |\n"
+},
+{
+"name": "gfm-9",
+"section": "GFM",
+"text": "- [ ] foo\n- [x] bar\n"
+},
+{
+"name": "gfm-10",
+"section": "GFM",
+"text": "- [x] foo\n  - [ ] bar\n  - [x] baz\n- [ ] bim\n"
+},
+{
+"name": "gfm-11",
+"section": "GFM",
+"text": "<http://example.com?find=\\*>\n"
+},
+{
+"name": "gfm-12",
+"section": "GFM",
+"text": "&nbsp &x; &#; &#x;\n&#987654321;\n&#abcdef0;\n&ThisIsNotDefined; &hi?;\n"
+},
+{
+"name": "gfm-13",
+"section": "GFM",
+"text": "`<http://foo.bar.`baz>`\n"
+},
+{
+"name": "gfm-14",
+"section": "GFM",
+"text": "<http://foo.bar.`baz>`\n"
+},
+{
+"name": "gfm-15",
+"section": "GFM",
+"text": "**a<http://foo.bar/?q=**>\n"
+},
+{
+"name": "gfm-16",
+"section": "GFM",
+"text": "__a<http://foo.bar/?q=__>\n"
+},
+{
+"name": "gfm-17",
+"section": "GFM",
+"text": "~~Hi~~ Hello, world!\n"
+},
+{
+"name": "gfm-18",
+"section": "GFM",
+"text": "This ~~has a\n\nnew paragraph~~.\n"
+},
+{
+"name": "gfm-19",
+"section": "GFM",
+"text": "[link](#fragment)\n\n[link](http://example.com#fragment)\n\n[link](http://example.com?foo=3#frag)\n"
+},
+{
+"name": "gfm-20",
+"section": "GFM",
+"text": "[foo<http://example.com/?search=](uri)>\n"
+},
+{
+"name": "gfm-21",
+"section": "GFM",
+"text": "[foo *bar][ref]\n\n[ref]: /uri\n"
+},
+{
+"name": "gfm-22",
+"section": "GFM",
+"text": "[foo<http://example.com/?search=][ref]>\n\n[ref]: /uri\n"
+},
+{
+"name": "gfm-23",
+"section": "GFM",
+"text": "[Толпой][Толпой] is a Russian word.\n\n[ТОЛПОЙ]: /url\n"
+},
+{
+"name": "gfm-24",
+"section": "GFM",
+"text": "<http://foo.bar.baz/test?q=hello&id=22&boolean>\n"
+},
+{
+"name": "gfm-25",
+"section": "GFM",
+"text": "<http://../>\n"
+},
+{
+"name": "gfm-26",
+"section": "GFM",
+"text": "<http://foo.bar/baz bim>\n"
+},
+{
+"name": "gfm-27",
+"section": "GFM",
+"text": "<http://example.com/\\[\\>\n"
+},
+{
+"name": "gfm-28",
+"section": "GFM",
+"text": "< http://foo.bar >\n"
+},
+{
+"name": "gfm-29",
+"section": "GFM",
+"text": "http://example.com\n"
+},
+{
+"name": "gfm-30",
+"section": "GFM",
+"text": "www.commonmark.org\n"
+},
+{
+"name": "gfm-31",
+"section": "GFM",
+"text": "Visit www.commonmark.org/help for more information.\n"
+},
+{
+"name": "gfm-32",
+"section": "GFM",
+"text": "Visit www.commonmark.org.\n\nVisit www.commonmark.org/a.b.\n"
+},
+{
+"name": "gfm-33",
+"section": "GFM",
+"text": "www.google.com/search?q=Markup+(business)\n\nwww.google.com/search?q=Markup+(business)))\n\n(www.google.com/search?q=Markup+(business))\n\n(www.google.com/search?q=Markup+(business)\n"
+},
+{
+"name": "gfm-34",
+"section": "GFM",
+"text": "www.google.com/search?q=(business))+ok\n"
+},
+{
+"name": "gfm-35",
+"section": "GFM",
+"text": "www.google.com/search?q=commonmark&hl=en\n\nwww.google.com/search?q=commonmark&hl;\n"
+},
+{
+"name": "gfm-36",
+"section": "GFM",
+"text": "www.commonmark.org/he<lp\n"
+},
+{
+"name": "gfm-37",
+"section": "GFM",
+"text": "http://commonmark.org\n\n(Visit https://encrypted.google.com/search?q=Markup+(business))\n\nAnonymous FTP is available at ftp://foo.bar.baz.\n"
+},
+{
+"name": "gfm-38",
+"section": "GFM",
+"text": "foo@bar.baz\n"
+},
+{
+"name": "gfm-39",
+"section": "GFM",
+"text": "hello@mail+xyz.example isn't valid, but hello+xyz@mail.example is.\n"
+},
+{
+"name": "gfm-40",
+"section": "GFM",
+"text": "a.b-c_d@a.b\n\na.b-c_d@a.b.\n\na.b-c_d@a.b-\n\na.b-c_d@a.b_\n"
+},
+{
+"name": "gfm-41",
+"section": "GFM",
+"text": "<strong> <title> <style> <em>\n\n<blockquote>\n  <xmp> is disallowed.  <XMP> is also disallowed.\n</blockquote>\n"
+}
+]
+}
