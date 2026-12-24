@@ -740,7 +740,7 @@ unitsof: .byte 1,1,1,1,1,1,1,1, 0,0,0,0, 1,1,1,2
 
 // restyle(x0 from, x1 to, x2 budget) -> x0 where it stopped (= to when done).
 // Gives the storage the wanted attributes wherever they differ, at most `budget` runs.
-FN restyle
+FN restyle, 16
     mov   x19, x0
     ldr   x9, [x28, #G_WANTLEN]
     ldr   x10, [x28, #G_CURLEN]
@@ -797,6 +797,7 @@ Lrs1:
     ldr   x0, [x28, #G_ST]
     msg   "beginEditing"
     mov   w24, #1
+    str   x19, [sp]                      // first changed unit
 5:  mov   w0, w26
     bl    attr
     mov   x2, x0
@@ -804,6 +805,7 @@ Lrs1:
     sub   x4, x25, x19
     ldr   x0, [x28, #G_ST]
     msg   "setAttributes:range:"
+    str   x25, [sp, #8]                  // end of the last changed run
     mov   x19, x25
     subs  x21, x21, #1
     b.ne  Lrs1
@@ -811,10 +813,21 @@ Lrsend:
     cbz   w24, 6f
     ldr   x0, [x28, #G_ST]
     msg   "endEditing"
+    ldp   x2, x3, [sp]                   // AppKit repairs attributes later, over all changes since then as one range: the
+    sub   x3, x3, x2                     // next key press would pay for the whole document. Do it now, for this part only
+    ldr   x0, [x28, #G_ST]
+    msg   "ensureAttributesAreFixedInRange:"
     cbz   w27, 6f
-    ldr   x0, [x28, #G_TV]
+    ldr   x0, [x28, #G_TV]               // what is drawn, on screen or ready to scroll in. The whole view would make
+    msg   "preparedContentRect"          // AppKit walk the whole text
     mov   w2, #1
-    msg   "setNeedsDisplay:"
+    ldr   x0, [x28, #G_TV]
+    msg   "setNeedsDisplayInRect:avoidAdditionalLayout:"
+    ldr   x0, [x28, #G_TV]
+    msg   "visibleRect"
+    mov   w2, #1
+    ldr   x0, [x28, #G_TV]
+    msg   "setNeedsDisplayInRect:avoidAdditionalLayout:"
 6:  cmp   x19, x20
     b.lo  7f
 Lrsall:
@@ -857,10 +870,11 @@ FN style_soon
     bl    visible
     mov   x2, #-1
     bl    restyle
-    mov   x0, #0
+    ldr   x0, [x28, #G_STYLED]
     mov   x1, #-1
     mov   x2, #1500
     bl    restyle
+    str   x0, [x28, #G_STYLED]
     adds  x0, x0, #1                     // -1 = all done
     b.eq  9f
     ldr   w9, [x28, #G_MORE]
@@ -887,23 +901,14 @@ FN app_flush
 
 // ================================================================ storage -> shadow -> everything else
 
-// app_sync(): G_TEXT = UTF-8 of the storage, if it changed. Half a surrogate pair, which has no UTF-8, becomes U+FFFD:
-// one unit as well, so offsets stay right. G_SHORT is set if the text did not fit.
-FN app_sync, 32
-    ldr   w9, [x28, #G_DIRTY]
-    cbz   w9, 9f
-    str   wzr, [x28, #G_DIRTY]
-    str   wzr, [x28, #G_SHORT]
-    ldr   x0, [x28, #G_ST]
-    msg   "string"
+// toutf8(x0 CFString, x1 from, x2 to, x3 dst, x4 limit) -> x0 end of the bytes. Half a surrogate pair, which has no UTF-8,
+// becomes U+FFFD: one unit as well, so offsets stay right. G_SHORT is set if the text did not fit.
+FN toutf8, 32
     mov   x19, x0
-    bl    _CFStringGetLength
-    str   x0, [x28, #G_U16]
-    mov   x20, x0
-    mov   x21, #0                        // units done
-    ldr   x22, [x28, #G_TEXT]            // write pointer
-    ldr   x23, [x28, #G_TEXT + A_LIMIT]
-    sub   x23, x23, #TEXT_SLACK
+    mov   x20, x2
+    mov   x21, x1                        // units done
+    mov   x22, x3                        // write pointer
+    mov   x23, x4
 1:  subs  x2, x20, x21
     b.ls  3f
     mov   x0, x19
@@ -942,9 +947,101 @@ FN app_sync, 32
     b     1b
 2:  mov   w9, #1
     str   w9, [x28, #G_SHORT]
-3:  ldr   x0, [x28, #G_TEXT]
-    sub   x20, x22, x0
-    str   x20, [x28, #G_LEN]
+3:  mov   x0, x22
+    RETN
+
+// app_sync(): G_TEXT = UTF-8 of the storage, if it changed. A small edit replaces only its own bytes.
+.set SY_MOST, 0x10000                    // units in a small edit
+.set SY_GAP,  0x40000                    // its bytes wait this far behind the text: more than 3 * SY_MOST
+FN app_sync
+    ldr   w9, [x28, #G_DIRTY]
+    cbz   w9, 9f
+    str   wzr, [x28, #G_DIRTY]
+    ldr   w26, [x28, #G_SHORT]
+    str   wzr, [x28, #G_SHORT]
+    ldr   x0, [x28, #G_ST]
+    msg   "string"
+    mov   x19, x0
+    bl    _CFStringGetLength
+    mov   x20, x0
+    ldr   x27, [x28, #G_U16]
+    str   x0, [x28, #G_U16]
+    cbnz  w26, 5f                        // the old bytes are not the whole text
+    ldp   x21, x22, [x28, #G_EDAT]       // from, new end
+    ldr   x23, [x28, #G_EDOLD]
+    sub   x9, x22, x21
+    cmp   x9, #(SY_MOST >> 12), lsl #12
+    b.hi  5f
+    sub   x9, x20, x22                   // the same number of units must follow the edit in both texts
+    sub   x10, x27, x23
+    cmp   x9, x10
+    b.ne  5f
+    cbz   x21, 1f                        // an edit can cut a surrogate pair or make one: convert all then
+    mov   x0, x19
+    sub   x1, x21, #1
+    bl    _CFStringGetCharacterAtIndex
+    and   w0, w0, #0xfc00
+    mov   w9, #0xd800
+    cmp   w0, w9
+    b.eq  5f
+1:  cmp   x22, x20
+    b.hs  2f
+    mov   x0, x19
+    mov   x1, x22
+    bl    _CFStringGetCharacterAtIndex
+    and   w0, w0, #0xfc00
+    mov   w9, #0xdc00
+    cmp   w0, w9
+    b.eq  5f
+2:  ldr   x24, [x28, #G_TEXT]
+    ldr   x25, [x28, #G_LEN]
+    add   x3, x24, x25
+    add   x3, x3, #(SY_GAP >> 12), lsl #12
+    add   x9, x3, #(SY_GAP >> 12), lsl #12
+    ldr   x10, [x28, #G_TEXT + A_LIMIT]
+    cmp   x9, x10
+    b.hs  5f
+    mov   x26, x3                        // new bytes
+    mov   x0, x19
+    mov   x1, x21
+    mov   x2, x22
+    mov   x4, x9
+    bl    toutf8
+    sub   x27, x0, x26                   // their count
+    mov   x0, x24
+    mov   x1, x25
+    mov   x2, x21
+    bl    app_u2b
+    sub   x23, x23, x21                  // old units
+    add   x21, x24, x0                   // edit in the text
+    sub   x1, x25, x0
+    mov   x0, x21
+    mov   x2, x23
+    bl    app_u2b
+    add   x1, x21, x0                    // old bytes behind it
+    add   x9, x24, x25
+    sub   x2, x9, x1
+    sub   x20, x25, x0
+    add   x20, x20, x27                  // new length
+    add   x0, x21, x27
+    bl    _memmove
+    mov   x0, x21
+    mov   x1, x26
+    mov   x2, x27
+    bl    _memcpy
+    mov   x0, x24
+    b     6f
+5:  mov   x0, x19
+    mov   x1, #0
+    mov   x2, x20
+    ldr   x3, [x28, #G_TEXT]
+    ldr   x4, [x28, #G_TEXT + A_LIMIT]
+    sub   x4, x4, #TEXT_SLACK
+    bl    toutf8
+    mov   x9, x0
+    ldr   x0, [x28, #G_TEXT]
+    sub   x20, x9, x0
+6:  str   x20, [x28, #G_LEN]
     add   x9, x0, x20
     movi  v0.16b, #0
     stp   q0, q0, [x9]
@@ -1013,6 +1110,7 @@ FN app_refresh
     mov   x0, x19
     mov   x1, x20
     bl    outline
+    str   xzr, [x28, #G_STYLED]
     bl    style_soon
     ldr   w9, [x28, #G_FINDON]
     cbz   w9, 1f
@@ -1070,6 +1168,22 @@ FN m_processed, 16
     tbz   w3, #1, 9f                     // attributes only
     mov   x19, x4                        // location
     mov   x20, x5                        // new length
+    add   x9, x4, x5                     // new end
+    sub   x10, x9, x6                    // old end
+    ldr   w11, [x28, #G_DIRTY]
+    cbz   w11, 3f
+    ldp   x12, x13, [x28, #G_EDAT]       // join it with the edits before it
+    ldr   x14, [x28, #G_EDOLD]
+    cmp   x4, x12
+    csel  x4, x4, x12, lo
+    cmp   x10, x13
+    csel  x9, x10, x13, hi               // the end of both, before this edit
+    sub   x10, x9, x13
+    add   x10, x10, x14
+    add   x9, x9, x6
+3:  stp   x4, x9, [x28, #G_EDAT]
+    str   x10, [x28, #G_EDOLD]
+    mov   x4, x19
     mov   w9, #1
     str   w9, [x28, #G_DIRTY]
     str   wzr, [x28, #G_DISCARD]         // "Don't Save" was said of the text before this edit
@@ -1590,6 +1704,17 @@ FN app_format, 32
     cmp   x22, x24
     csel  x9, x22, x24, ls               // shorter length
     mov   x25, #0                        // common prefix
+21: add   x10, x25, #16
+    cmp   x10, x9
+    b.hi  2f
+    ldr   q0, [x21, x25]
+    ldr   q1, [x23, x25]
+    cmeq  v0.16b, v0.16b, v1.16b
+    uminv b0, v0.16b
+    fmov  w11, s0
+    cbz   w11, 2f
+    mov   x25, x10
+    b     21b
 2:  cmp   x25, x9
     b.hs  3f
     ldrb  w10, [x21, x25]
@@ -1615,6 +1740,18 @@ FN app_format, 32
     mov   x26, #0                        // common suffix
     add   x12, x21, x22
     add   x13, x23, x24
+61: add   x10, x26, #16
+    cmp   x10, x9
+    b.hi  6f
+    neg   x14, x10
+    ldr   q0, [x12, x14]
+    ldr   q1, [x13, x14]
+    cmeq  v0.16b, v0.16b, v1.16b
+    uminv b0, v0.16b
+    fmov  w11, s0
+    cbz   w11, 6f
+    mov   x26, x10
+    b     61b
 6:  cmp   x26, x9
     b.hs  7f
     mvn   x14, x26
@@ -2271,7 +2408,9 @@ FN set_path
 .set SV_TMP, 16
 .set SV_REAL, 24
 .set SV_STAMP, 32
-FN app_save_to, 80
+.set SV_LIST, 80                         // struct attrlist, 24 bytes
+.set SV_BORN, 104                        // u32 length, struct timespec
+FN app_save_to, 128
     mov   x19, x0
     stp   xzr, xzr, [sp, #SV_TMP]
     mov   w20, #-1                       // descriptor
@@ -2381,6 +2520,24 @@ FN app_save_to, 80
     mov   w3, #7                         // COPYFILE_METADATA
     bl    _fcopyfile
     mov   w24, w0
+    mov   x9, #5                         // the creation date is not part of that. No date is no reason not to save
+    movk  x9, #0x200, lsl #32            // u16 bit map count, u16 0, u32 ATTR_CMN_CRTIME, then four empty maps
+    stp   x9, xzr, [sp, #SV_LIST]
+    str   xzr, [sp, #SV_LIST + 16]
+    mov   w0, w23
+    add   x1, sp, #SV_LIST
+    add   x2, sp, #SV_BORN
+    mov   x3, #20
+    mov   w4, #0
+    bl    _fgetattrlist
+    cbnz  w0, 13f
+    mov   w0, w20
+    add   x1, sp, #SV_LIST
+    add   x2, sp, #SV_BORN + 4
+    mov   x3, #16
+    mov   w4, #0
+    bl    _fsetattrlist
+13:
     mov   w0, w23
     bl    _close
     cbz   w24, 9f

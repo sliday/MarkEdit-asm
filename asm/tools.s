@@ -437,10 +437,48 @@ Le_detect:
     movi  v17.16b, #10
     movi  v19.2d, #0                        // CR mask of the 16 bytes before
     add   x1, x0, x1                        // end
+// No CR yet: count LF only, 60 blocks at a time. A CR in them: count these blocks again below, and stay there.
+Ld_plain:
+    cmp   x0, x1
+    b.hs  Ld_done
+    movi  v20.2d, #0
+    movi  v21.2d, #0
+    mov   x4, x0
+    mov   w3, #60                           // rounds before a byte counter could wrap: 4 per round
+1:  ldp   q0, q1, [x0], #64
+    ldp   q2, q3, [x0, #-32]
+    cmeq  v4.16b, v0.16b, v17.16b
+    cmeq  v5.16b, v1.16b, v17.16b
+    cmeq  v6.16b, v2.16b, v17.16b
+    cmeq  v7.16b, v3.16b, v17.16b
+    cmeq  v0.16b, v0.16b, v16.16b
+    cmeq  v1.16b, v1.16b, v16.16b
+    cmeq  v2.16b, v2.16b, v16.16b
+    cmeq  v3.16b, v3.16b, v16.16b
+    add   v4.16b, v4.16b, v5.16b            // join first: one step of each running sum per round
+    add   v6.16b, v6.16b, v7.16b
+    orr   v0.16b, v0.16b, v1.16b
+    orr   v2.16b, v2.16b, v3.16b
+    add   v4.16b, v4.16b, v6.16b
+    orr   v0.16b, v0.16b, v2.16b
+    sub   v20.16b, v20.16b, v4.16b
+    orr   v21.16b, v21.16b, v0.16b
+    sub   w3, w3, #1
+    cmp   x0, x1
+    ccmp  w3, #0, #4, lo
+    b.ne  1b
+    umaxv b21, v21.16b
+    fmov  w5, s21
+    cbnz  w5, 5f
+    uaddlv h20, v20.16b
+    umov  w5, v20.h[0]
+    add   x9, x9, x5
+    b     Ld_plain
+5:  mov   x0, x4
 1:  movi  v20.2d, #0
     movi  v21.2d, #0
     movi  v22.2d, #0
-    mov   w3, #60                           // rounds before a byte counter could wrap: 4 per round
+    mov   w3, #60
 2:  cmp   x0, x1
     b.hs  3f
     ldp   q0, q1, [x0], #64
@@ -458,22 +496,22 @@ Le_detect:
     ext   v26.16b, v5.16b, v6.16b, #15
     ext   v27.16b, v6.16b, v7.16b, #15
     mov   v19.16b, v7.16b
-    sub   v20.16b, v20.16b, v0.16b
     and   v24.16b, v24.16b, v0.16b
-    sub   v21.16b, v21.16b, v4.16b
     and   v25.16b, v25.16b, v1.16b
-    sub   v20.16b, v20.16b, v1.16b
     and   v26.16b, v26.16b, v2.16b
-    sub   v21.16b, v21.16b, v5.16b
     and   v27.16b, v27.16b, v3.16b
-    sub   v20.16b, v20.16b, v2.16b
-    sub   v21.16b, v21.16b, v6.16b
-    sub   v20.16b, v20.16b, v3.16b
-    sub   v21.16b, v21.16b, v7.16b
+    add   v0.16b, v0.16b, v1.16b
+    add   v2.16b, v2.16b, v3.16b
+    add   v4.16b, v4.16b, v5.16b
+    add   v6.16b, v6.16b, v7.16b
+    add   v24.16b, v24.16b, v25.16b
+    add   v26.16b, v26.16b, v27.16b
+    add   v0.16b, v0.16b, v2.16b
+    add   v4.16b, v4.16b, v6.16b
+    add   v24.16b, v24.16b, v26.16b
+    sub   v20.16b, v20.16b, v0.16b
+    sub   v21.16b, v21.16b, v4.16b
     sub   v22.16b, v22.16b, v24.16b
-    sub   v22.16b, v22.16b, v25.16b
-    sub   v22.16b, v22.16b, v26.16b
-    sub   v22.16b, v22.16b, v27.16b
     subs  w3, w3, #1
     b.ne  2b
 3:  uaddlv h20, v20.16b
@@ -487,6 +525,7 @@ Le_detect:
     add   x11, x11, x6
     cmp   x0, x1
     b.lo  1b
+Ld_done:
     sub   x9, x9, x11                       // lone LF
     sub   x10, x10, x11                     // lone CR
     cmp   x9, x10

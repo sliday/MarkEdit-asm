@@ -117,6 +117,10 @@ Ldb\@: .double \v
     V G_TOCHASH
     V G_NMAT
     V G_COST                // ns of the last full refresh
+    V G_EDAT                // edits since the last sync, as one: units G_EDAT .. G_EDOLD of the synced text became
+    V G_EDNEW               // G_EDAT .. G_EDNEW of the storage. Valid while G_DIRTY is set
+    V G_EDOLD
+    V G_STYLED              // the background pass goes on from this unit
     V G_EOL                 // 1 lf 2 crlf 3 cr
     V G_PATH                // malloc'd C string or 0
     V G_FSTAMP, 48          // mtime sec, nsec, size, inode, ctime sec, nsec of the file as we last saw it

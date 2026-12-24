@@ -43,7 +43,7 @@ Ratio = Blood time / asm time, 15 rounds in turns. Under 1: Blood is faster. Tre
 |---|---|---|---|
 | tokens | 1.38 | 1.19 | 1.18 |
 | toc | 1.04 | 0.93 | 0.90 |
-| eol detect | 0.53 | 0.61 | 0.63 |
+| eol detect | 1.03 | 1.15 | 1.20 |
 | eol lf | 1.56 | 1.72 | 1.73 |
 | eol crlf | 1.43 | 1.55 | 1.12 |
 | find | 1.09 | 1.07 | 0.82 |
@@ -75,7 +75,7 @@ An early table showed asm about 40 times slower here. Asm parsed the full file t
 | Finder tags and permissions on save | kept | kept |
 | Changes by another program | refuses to overwrite | asks first |
 | Hard links on save | broken | broken |
-| Creation date on save | not checked | lost |
+| Creation date on save | not checked | kept |
 | Mixed line endings | become one kind, user told | become one kind, user told |
 
 The two memory counts disagree about which app is smaller. The footprint also counts memory that the resident size leaves out, probably graphics memory for Blood.

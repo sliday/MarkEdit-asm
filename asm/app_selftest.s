@@ -4,7 +4,7 @@
 //   _app_live(x0 file) -> w0                            the same through real key events in a visible window, then quits
 .include "app_defs.inc"
 .globl _app_shot, _app_selftest, _app_typebench, _app_live
-.zerofill __DATA,__bss,T_,64,3
+.zerofill __DATA,__bss,T_,80,3
 .set T_BAD, 0                            // failed checks
 .set T_DIR, 8
 .set T_A, 16                             // paths
@@ -13,6 +13,7 @@
 .set T_LINK, 40
 .set T_BADF, 48
 .set T_EMPTY, 56
+.set T_BORN, 64                          // creation date of T_A
 .text
 
 .macro CHECK name                        // w0 != 0 passes
@@ -263,6 +264,11 @@ FN _app_selftest, 160
     cmp   w0, #0
     cset  w0, eq
     CHECK "load a CRLF file"
+    ldr   x0, [x26, #T_A]
+    mov   x1, sp
+    bl    _stat
+    ldp   x9, x10, [sp, #80]             // st_birthtimespec
+    stp   x9, x10, [x26, #T_BORN]
     BYTES x0, x1, "# One\n\ntext \303\251\360\237\230\200 end\n\n## Two\nlast line\n"
     bl    text_is
     ldr   x9, [x28, #G_EOL]
@@ -508,6 +514,12 @@ FN _app_selftest, 160
     cmp   w9, #0640
     cset  w0, eq
     CHECK "file mode kept"
+    ldp   x9, x10, [sp, #80]
+    ldp   x11, x12, [x26, #T_BORN]
+    cmp   x9, x11
+    ccmp  x10, x12, #0, eq
+    cset  w0, eq
+    CHECK "creation date kept"
     bl    litter
     cmp   w0, #0
     cset  w0, eq
