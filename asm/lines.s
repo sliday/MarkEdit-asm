@@ -1,6 +1,6 @@
 // lines.s: commands on whole lines: Tab and Shift+Tab, Delete Line, Go to Line, headings. Same rules as qol.s.
 .include "app_defs.inc"
-.globl indent, parent, l_goto, l_line, l_to, l_hint, where, l_delete, l_next, l_previous, l_ontop, l_up, l_down, l_double, l_fence, l_rule, l_join
+.globl indent, parent, l_goto, l_line, l_to, l_hint, where, l_delete, l_next, l_previous, l_ontop, l_up, l_down, l_double, l_fence, l_rule, l_join, lineend
 .text
 
 .macro BEEP                              // silent in the self-test
@@ -1178,8 +1178,64 @@ FN l_rule, 16
 8:  BEEP
     RETN
 
+// signs(x0 first character of a line that is joined) -> x0 the same, or behind the marker of a list item with its box, or the # of
+// a heading. The parser says what is one: "1986. " in a paragraph is text, and so is all in code. G_SB is of this text.
+FN signs
+    mov   x19, x0
+    ldr   x21, [x28, #G_TEXT]
+    ldr   x9, [x28, #G_SB]
+    ldrb  w20, [x9, x19]
+    mov   w0, w20
+    bl    incode
+    cbnz  w0, 9f
+    ldrb  w9, [x21, x19]
+    cmp   w9, #'#'
+    b.ne  3f
+    mov   x10, x19
+1:  add   x10, x10, #1
+    ldrb  w9, [x21, x10]
+    cmp   w9, #'#'
+    b.eq  1b
+    sub   x11, x10, x19
+    cmp   x11, #6
+    b.hi  9f
+    cmp   w9, #' '
+    ccmp  w9, #9, #4, ne
+    b.ne  9f
+2:  add   x10, x10, #1
+    ldrb  w9, [x21, x10]
+    cmp   w9, #' '
+    ccmp  w9, #9, #4, ne
+    b.eq  2b
+    mov   x0, x10
+    RETN
+3:  lsr   w10, w20, #5
+    tst   w20, #4                        // in a table the letters are of one width
+    ccmp  w10, #R_LIST, #0, eq
+    b.ne  9f
+    mov   x0, x21
+    ldr   x1, [x28, #G_LEN]
+    mov   x2, x19
+    bl    lineend
+    mov   x20, x0
+    add   x9, x19, #1                    // a marker with nothing behind it
+    cmp   x9, x20
+    b.eq  4f
+    mov   x2, x0
+    mov   x0, x21
+    mov   x1, x19
+    bl    item
+    cmp   x1, x19
+    b.ne  9f
+    mov   x20, x2
+4:  mov   x0, x20
+    RETN
+9:  mov   x0, x19
+    RETN
+
 // joinLines: the selected lines, or this one and the next, become one line with one space at each joint. Margins and, in a quote,
-// quote marks go. The caret stands at the last joint.
+// quote marks go; in Markdown the markers of items and headings too. The caret stands at the last joint.
+// sp: 0 selection, 16 the last joint, 24 1 if the text is Markdown that was parsed
 FN l_join, 32
     mov   x0, sp
     bl    region
@@ -1207,6 +1263,18 @@ FN l_join, 32
     ldr   w10, [x28, #G_KIND]
     cmp   w10, #0
     csel  x27, x9, xzr, eq               // not 0: a quote
+    ldr   x9, [x28, #G_MAX]
+    ccmp  x20, x9, #2, eq
+    cset  w9, ls
+    str   x9, [sp, #24]
+    cbz   w9, 11f
+    ldr   w9, [x28, #G_DIRTY]
+    ldr   w10, [x28, #G_LATE]
+    orr   w9, w9, w10
+    cbz   w9, 11f
+    bl    app_refresh
+    ldr   x19, [x28, #G_TEXT]
+11:
     sub   x0, x22, x21
     add   x0, x0, #1
     bl    _malloc
@@ -1250,6 +1318,17 @@ FN l_join, 32
     b.eq  2b                             // an empty line gives no space
     cmp   x24, x23
     b.eq  2b
+    ldr   x9, [sp, #24]
+    cbz   x9, 41f
+    mov   x0, x25
+    bl    signs
+    mov   x25, x0
+    cmp   x25, x22
+    b.hs  5f
+    ldrb  w9, [x19, x25]
+    cmp   w9, #10
+    b.eq  2b
+41:
     mov   w9, #' '
     strb  w9, [x24], #1
     b     2b

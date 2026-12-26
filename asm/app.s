@@ -1887,13 +1887,22 @@ FN status, 256
     mov   x0, x21
     ldr   x1, [x28, #G_LEN]
     bl    app_u2b
-    sub   x1, x0, x19
+    sub   x24, x0, x19
     add   x0, x21, x19
+    mov   x1, x24
     bl    scalars
     str   x0, [sp, #16]
+    add   x0, x21, x19
+    sub   x1, x24, #1                    // an LF at the end begins no line
+    bl    newlines
+    add   x9, x0, #1
+    str   x9, [sp, #24]
+    cstr  x2, "Line %llu, Column %llu  (%llu selected)"
+    cstr  x9, "Line %llu, Column %llu  (%llu selected in %llu lines)"
+    cmp   x0, #0
+    csel  x2, x2, x9, eq
     add   x0, sp, #64
     mov   x1, #190
-    cstr  x2, "Line %llu, Column %llu  (%llu selected)"
     bl    _snprintf
     b     4f
 3:  add   x0, sp, #64
@@ -4530,6 +4539,8 @@ SEPA
 ITEM "Cut", "cut:", "x", CMD
 ITEM "Copy", "copy:", "c", CMD
 ITEM "Paste", "paste:", "v", CMD
+ITEM "Paste and Match Style", "pasteAsPlainText:", "v", CMD|OPT|SHIFT
+ITEM "Delete", "delete:", "", 0
 ITEM "Select All", "selectAll:", "a", CMD
 ITEM "Select Line", "selectParagraph:", "l", CMD|SHIFT
 SEPA
@@ -4783,10 +4794,12 @@ METHOD "fillBackgroundRectArray:count:forCharacterRange:color:", l_fill, "v@:^{C
     .quad 0
 textmethods:
 METHOD "paste:", q_paste, "v@:@"
+METHOD "pasteAsPlainText:", q_read, "v@:@"
 METHOD "mouseDown:", k_mouse, "v@:@"
 METHOD "magnifyWithEvent:", q_pinch, "v@:@"
 METHOD "readSelectionFromPasteboard:", q_read, "B@:@"
 METHOD "toggleContinuousSpellChecking:", q_spell, "v@:@"
+METHOD "selectParagraph:", q_line, "v@:@"
     .quad 0
 splitmethods:
 METHOD "dividerColor", d_color, "@@:"

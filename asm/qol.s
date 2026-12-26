@@ -2,7 +2,7 @@
 // or on a hover, never on a plain key press; text is always changed through `replace` or insertText, so undo knows it.
 .include "app_defs.inc"
 .include "view_defs.inc"
-.globl mail, q_setup, q_start, q_command, q_surround, q_paste, q_paste_link, q_valid, q_note, q_noted, q_name, q_heading, q_reload, q_active, q_new, q_revert
+.globl mail, q_setup, q_start, q_command, q_surround, q_paste, q_paste_link, q_valid, q_note, q_noted, q_name, q_heading, q_reload, q_active, q_new, q_revert, codeline, headof, q_line
 .globl q_trim, q_empty, q_asks, q_same, q_fill, q_pinch, q_word, q_folder, q_spelled, q_nobreak, q_tasks, editable, remember, remembered, item, lineends, incode, listmark, choose, q_read, q_spell, q_split
 .globl q_ruler, q_paste_block, back, place, liney, q_last, q_pick, samefile, q_reveal, q_copypath, q_link, q_task, q_bigger, q_smaller, q_actual, q_zoom, q_tip, q_words, q_recent, q_recents, q_nokeys, q_clear, q_keep, words_of, q_leave, q_return
 .text
@@ -1282,6 +1282,17 @@ FN q_command                             // textView:doCommandBySelector:
     selr  x9, "deleteToBeginningOfLine:"
     cmp   x19, x9
     b.eq  85f
+    mov   w20, #4
+    selr  x9, "moveToLeftEndOfLineAndModifySelection:"
+    cmp   x19, x9
+    b.eq  85f
+    mov   w20, #6
+    selr  x9, "moveToBeginningOfParagraphAndModifySelection:"
+    cmp   x19, x9
+    b.eq  85f
+    selr  x9, "moveToBeginningOfParagraph:"
+    cmp   x19, x9
+    b.eq  86f
     selr  x9, "insertTab:"
     cmp   x19, x9
     b.ne  81f
@@ -1298,21 +1309,32 @@ FN q_command                             // textView:doCommandBySelector:
     RETN
 84: bl    unmark
     RETN
+86: ldr   x0, [x28, #G_APP]              // Option+Up sends it too: that key goes from line to line
+    msg   "currentEvent"
+    cbz   x0, 87f
+    msg   "modifierFlags"
+    tbnz  x0, #19, 82b
+87: mov   w20, #2
 85: mov   w0, w20
     bl    front
     RETN
 
-// front(w0 0 Cmd+Left, 1 Cmd+Backspace) -> w0 1 if done: the caret goes, or the words go, to the first word of a list item or
-// quote. From there, and on a line below the first one of a long item, the keys are those of AppKit.
+// front(w0 0 Cmd+Left, 1 Cmd+Backspace, 2 Control+A, 4 Cmd+Shift+Left, 6 Control+Shift+A) -> w0 1 if done: the caret, the words or
+// the start of the selection go to the first word of a list item or quote. From there, and for Cmd on a line below the first one
+// of a long item, the keys are those of AppKit.
+.set MARKS_MOST, 64
 FN front, 16
     mov   w27, w0
     bl    editable
     cbz   w0, 8f
     ldr   x0, [x28, #G_TV]
     msg   "selectedRange"
-    cbnz  x1, 8f
     cbz   x0, 8f
     mov   x26, x0
+    add   x25, x0, x1                    // the end
+    cbz   x1, 4f
+    tbz   w27, #2, 8f
+4:
     bl    app_sync
     ldr   x19, [x28, #G_TEXT]
     ldr   x20, [x28, #G_LEN]
@@ -1330,6 +1352,16 @@ FN front, 16
     bl    lineends
     mov   x22, x0                        // its line
     mov   x23, x1
+    cmp   x25, x26
+    b.eq  5f
+    mov   x0, x19                        // a selection of more lines: AppKit
+    mov   x1, x20
+    mov   x2, x25
+    bl    app_u2b
+    cmp   x0, x23
+    b.hi  8f
+5:  mov   x0, x22
+    mov   x1, x23
     bl    headof
     cmp   x0, x22                        // no marks
     b.eq  8f
@@ -1340,6 +1372,7 @@ FN front, 16
     mov   x0, x9
     bl    app_b2u
     sub   x24, x26, x0                   // the first word
+    tbnz  w27, #1, 2f                    // Control: the whole paragraph
     ldr   x0, [x28, #G_TV]               // at the right end of a line on the screen, or behind the last character: the one in
     msg   "selectionAffinity"            // front tells the line
     cmp   x0, #0
@@ -1359,7 +1392,7 @@ FN front, 16
     msg   "characterRangeForGlyphRange:actualGlyphRange:"
     cmp   x0, x24
     b.hi  8f
-    cbnz  w27, 2f
+    tbnz  w27, #0, 2f
     mov   x2, x25                        // words that run from right to left end at the left
     ldr   x0, [x28, #G_LM]
     msg   "locationForGlyphAtIndex:"
@@ -1375,7 +1408,8 @@ FN front, 16
     b.gt  8f
 2:  ldr   x0, [x28, #G_TV]
     msg   "breakUndoCoalescing"
-    cbz   w27, 1f
+    tbnz  w27, #2, 6f
+    tbz   w27, #0, 1f
     mov   x0, x24
     sub   x1, x26, x24
     ns    x2, ""
@@ -1384,6 +1418,34 @@ FN front, 16
     mov   x1, #0
     bl    choose
     mov   w0, #1
+    RETN
+6:  ldr   x0, [x28, #G_TV]               // AppKit selects, and then steps back over the marks: so it knows which end the next
+    mov   x2, #0                         // key moves
+    tbnz  w27, #1, 61f
+    msg   "moveToLeftEndOfLineAndModifySelection:"
+    b     62f
+61: msg   "moveToBeginningOfParagraphAndModifySelection:"
+62: mov   w25, #MARKS_MOST
+63: ldr   x0, [x28, #G_TV]
+    msg   "selectedRange"
+    mov   x26, x0
+    add   x23, x0, x1
+    cmp   x0, x24
+    b.hs  64f
+    subs  w25, w25, #1
+    b.lt  64f
+    ldr   x0, [x28, #G_TV]
+    mov   x2, #0
+    msg   "moveForwardAndModifySelection:"
+    b     63b
+64: cmp   x26, x24
+    b.eq  65f
+    cmp   x23, x24
+    b.ls  65f
+    mov   x0, x24
+    sub   x1, x23, x24
+    bl    choose
+65: mov   w0, #1
     RETN
 8:  mov   w0, #0
     RETN
@@ -1547,9 +1609,17 @@ FN q_tasks, 16
     cmp   x20, x22
     b.ls  4b
     cbnz  w24, 71f
-    cbz   w25, 73f
+    cbz   w25, 72f
     mov   w24, #1
     b     3b
+72: mov   x0, x23                        // no box in those lines: the items get one
+    bl    _free
+    ldp   x2, x3, [sp]
+    mov   x0, x21
+    mov   x1, x22
+    bl    boxes
+    cbz   w0, 8f
+    RETN
 71: mov   x0, x23
     sub   x1, x22, x21
     bl    nsutf
@@ -1578,6 +1648,137 @@ FN q_tasks, 16
 73: mov   x0, x23
     bl    _free
 8:  BEEP
+    RETN
+
+// boxes(x0 first byte of the lines, x1 their end, x2 location, x3 length of the selection) -> w0 1 if the list items there got an
+// open box, 0 if there are none. The selection stays on its words. G_SB is of this text.
+// sp: 0 start and end of the selection, 16 what they move by, 32 words of the item, 40 boxes
+FN boxes, 48
+    mov   x21, x0
+    mov   x22, x1
+    add   x3, x2, x3
+    stp   x2, x3, [sp]
+    stp   xzr, xzr, [sp, #16]
+    str   xzr, [sp, #40]
+    ldr   x19, [x28, #G_TEXT]
+    add   x0, x19, x21
+    sub   x1, x22, x21
+    bl    newlines
+    lsl   x0, x0, #2                     // four bytes for each line
+    add   x0, x0, #8
+    add   x0, x0, x22
+    sub   x0, x0, x21
+    bl    _malloc
+    cbz   x0, 8f
+    mov   x23, x0
+    mov   x24, x0                        // write
+    mov   x0, x19
+    mov   x1, x21
+    bl    app_b2u
+    mov   x25, x0                        // unit of the line
+    mov   x26, x0                        // of the first one
+    mov   x20, x21
+1:  mov   x0, x19
+    mov   x1, x22
+    mov   x2, x20
+    bl    lineend
+    mov   x27, x0
+    ldr   x9, [x28, #G_SB]
+    ldrb  w0, [x9, x20]
+    bl    incode
+    cbnz  w0, 5f
+    mov   x0, x19
+    mov   x1, x20
+    mov   x2, x27
+    bl    item
+    tbnz  x1, #63, 5f
+    str   x2, [sp, #32]
+    ldr   x9, [x28, #G_SB]
+    ldrb  w9, [x9, x1]
+    lsr   w10, w9, #5
+    tst   w9, #4                         // in a table the letters are of one width: "2. " in a cell is no item
+    ccmp  w10, #R_LIST, #0, eq
+    b.eq  2f
+    cmp   x2, x27                        // "1986. " in a paragraph is no item, a marker with no words may be one
+    b.lo  5f
+    mov   x0, x1
+    bl    listmark
+    cbz   w0, 5f
+2:  ldr   x2, [sp, #32]
+    sub   x2, x2, x20
+    mov   x0, x24
+    add   x1, x19, x20
+    add   x24, x24, x2
+    bl    _memcpy
+    movz  w9, #0x205b                    // "[ ] "
+    movk  w9, #0x205d, lsl #16
+    str   w9, [x24], #4
+    ldr   x9, [sp, #40]
+    add   x9, x9, #1
+    str   x9, [sp, #40]
+    add   x0, x19, x20
+    ldr   x1, [sp, #32]
+    sub   x1, x1, x20
+    bl    app_b2u
+    add   x0, x0, x25                    // unit of the words
+    ldp   x9, x10, [sp]
+    ldp   x11, x12, [sp, #16]
+    cmp   x9, x0
+    add   x13, x11, #4
+    csel  x11, x13, x11, hs
+    cmp   x10, x0
+    add   x13, x12, #4
+    csel  x12, x13, x12, hs
+    stp   x11, x12, [sp, #16]
+    ldr   x1, [sp, #32]
+    b     6f
+5:  mov   x1, x20
+6:  sub   x2, x27, x1                    // what is left of the line, with its LF
+    cmp   x27, x22
+    cinc  x2, x2, lo
+    mov   x0, x24
+    add   x1, x19, x1
+    add   x24, x24, x2
+    bl    _memcpy
+    add   x0, x19, x20
+    sub   x1, x27, x20
+    bl    app_b2u
+    add   x25, x25, x0
+    add   x25, x25, #1
+    add   x20, x27, #1
+    cmp   x20, x22
+    b.ls  1b
+    ldr   x9, [sp, #40]
+    cbz   x9, 7f
+    mov   x0, x23
+    sub   x1, x24, x23
+    bl    nsutf
+    cbz   x0, 7f
+    mov   x24, x0
+    ldr   x0, [x28, #G_TV]
+    msg   "breakUndoCoalescing"
+    add   x0, x19, x21
+    sub   x1, x22, x21
+    bl    app_b2u
+    mov   x1, x0
+    mov   x0, x26
+    mov   x2, x24
+    bl    replace
+    mov   x0, x24
+    bl    _CFRelease
+    ldp   x0, x1, [sp]
+    ldp   x9, x10, [sp, #16]
+    add   x0, x0, x9
+    add   x1, x1, x10
+    sub   x1, x1, x0
+    bl    choose
+    mov   x0, x23
+    bl    _free
+    mov   w0, #1
+    RETN
+7:  mov   x0, x23
+    bl    _free
+8:  mov   w0, #0
     RETN
 
 // choose(x0 location, x1 length): select, and end the undo step
@@ -2203,6 +2404,45 @@ FN q_read, 16                            // MeditText readSelectionFromPasteboar
     str   wzr, [x28, #G_OURS]
     RETN
 
+FN q_line, 16                            // MeditText selectParagraph: whole lines that are selected already grow by the next one
+    mov   x19, x0
+    mov   x20, x2
+    msg   "selectedRange"
+    mov   x21, x0
+    mov   x22, x1
+    cls   x9, NSTextView
+    stp   x19, x9, [sp]
+    mov   x0, sp
+    selr  x1, "selectParagraph:"
+    mov   x2, x20
+    bl    _objc_msgSendSuper
+    cbz   x22, 9f
+    mov   x0, x19
+    msg   "selectedRange"
+    cmp   x0, x21
+    ccmp  x1, x22, #0, eq
+    b.ne  9f
+    add   x23, x21, x22
+    mov   x0, x19
+    msg   "string"
+    mov   x24, x0
+    msg   "length"
+    cmp   x23, x0
+    b.hs  9f
+    mov   x0, x24
+    mov   x2, x23
+    mov   x3, #0
+    msg   "paragraphRangeForRange:"
+    mov   x24, x1
+    mov   x0, x19
+    mov   x2, x21
+    add   x3, x22, x24
+    msg   "setSelectedRange:"
+    mov   x0, x19
+    mov   x2, x23
+    mov   x3, x24
+    msg   "scrollRangeToVisible:"
+9:  RETN
 FN q_spell                               // MeditText toggleContinuousSpellChecking: the choice is remembered
     mov   x19, x0
     bl    q_read

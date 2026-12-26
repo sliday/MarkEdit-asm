@@ -1173,6 +1173,7 @@ FN links
     bl    round10
     bl    round11
     bl    round12
+    bl    round13
     GOTO  "a [w **b**](http://a.b/c \"t\") d", 6, "http://a.b/c", "Cmd+click on the words of a link"
     GOTO  "a [w **b**](http://a.b/c \"t\") d", 14, "http://a.b/c", "on its address"
     GOTO  "a [w](http://a.b) d", 0, "", "beside it: no link"
@@ -1578,7 +1579,7 @@ FN comforts, 64
     ACT "toggleTask:", "- [ ] a", 7, 0, "- [x] a", 7, 0, "a to-do is done"
     ACT "toggleTask:", "- [X] a", 3, 0, "- [ ] a", 3, 0, "and open again"
     ACT "toggleTask:", "- [x] a\n- b\n- [ ] c\n- [ ] d", 0, 20, "- [x] a\n- b\n- [x] c\n- [ ] d", 0, 20, "mixed ones all get done, the line behind the selection stays"
-    ACT "toggleTask:", "- a", 0, 0, "- a", 0, 0, "no to-do, no change"
+    ACT "toggleTask:", "a", 0, 0, "a", 0, 0, "no to-do, no change"
     // size
     BYTES x0, x1, "# T\n\nbody\n"
     bl    load
@@ -4354,6 +4355,135 @@ FN round12, 64
     cmp   x0, x9
     cset  w0, eq
     CHECK "a click on the line number is wired to Go to Line"
+    RETN
+
+FN round13, 64
+    KEYED "moveToBeginningOfParagraph:", "- one two", 7, 0, "- one two", 2, 0, "Control+A in an item goes to its first word"
+    KEYED "moveToBeginningOfParagraph:", "- one two", 2, 0, "- one two", 0, 0, "from there to the start"
+    KEYED "moveToBeginningOfParagraph:", "- one two", 1, 0, "- one two", 0, 0, "and from inside the marker"
+    KEYED "moveToBeginningOfParagraph:", "one two", 5, 0, "one two", 0, 0, "in plain text to the start at once"
+    KEYED "moveToBeginningOfParagraph:", "> 1. [ ] one", 12, 0, "> 1. [ ] one", 9, 0, "behind quote mark, number and box"
+    START "- a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a b", 1100, 0
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "moveToBeginningOfParagraph:"
+    msg   "doCommandBySelector:"
+    AT    2, 0
+    mov   w0, w20
+    CHECK "from any line of a long item on the screen"
+    KEYED "moveToLeftEndOfLineAndModifySelection:", "- one two", 6, 0, "- one two", 2, 4, "Cmd+Shift+Left selects up to the first word"
+    KEYED "moveToLeftEndOfLineAndModifySelection:", "- one two", 6, 3, "- one two", 2, 7, "a selection grows up to it"
+    KEYED "moveToLeftEndOfLineAndModifySelection:", "- one two", 2, 4, "- one two", 0, 6, "from there with the marker"
+    KEYED "moveToLeftEndOfLineAndModifySelection:", "one two", 4, 3, "one two", 0, 7, "in plain text to the start"
+    KEYED "moveToLeftEndOfLineAndModifySelection:", "a\n> - [x] one", 13, 0, "a\n> - [x] one", 10, 3, "behind all marks"
+    KEYED "moveToBeginningOfParagraphAndModifySelection:", "- one two", 6, 0, "- one two", 2, 4, "Control+Shift+A does the same"
+    KEYED "moveToLeftEndOfLineAndModifySelection:", "```\n- a b\n```", 9, 0, "```\n- a b\n```", 4, 5, "in code to the start"
+    START "- one two", 6, 0
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "moveToLeftEndOfLineAndModifySelection:"
+    msg   "doCommandBySelector:"
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "moveRightAndModifySelection:"
+    msg   "doCommandBySelector:"
+    AT    3, 3
+    mov   w0, w20
+    CHECK "Shift+Right afterwards moves the left end"
+
+    ACT   "toggleTask:", "- a b", 4, 0, "- [ ] a b", 8, 0, "Cmd+Return on a bullet gives it a box"
+    ACT   "toggleTask:", "- [ ] a b", 8, 0, "- [x] a b", 8, 0, "the next one marks it as done"
+    ACT   "toggleTask:", "- a\n\n  - \303\251\n1. c\nd\n", 0, 16, "- [ ] a\n\n  - [ ] \303\251\n1. [ ] c\nd\n", 0, 28, "each selected item, no other line"
+    ACT   "toggleTask:", "> * a b", 4, 1, "> * [ ] a b", 8, 1, "in a quote; the selection stays on its words"
+    ACT   "toggleTask:", "- ", 2, 0, "- [ ] ", 6, 0, "an empty item, ready for the words"
+    ACT   "toggleTask:", "- a\n- [ ] b", 0, 11, "- a\n- [x] b", 0, 11, "with a box among them only the boxes change"
+    ACT   "toggleTask:", "a b", 1, 0, "a b", 1, 0, "a plain line stays"
+    ACT   "toggleTask:", "The year was\n1986. It rained", 15, 0, "The year was\n1986. It rained", 15, 0, "a number in a paragraph is no item"
+    ACT   "toggleTask:", "```\n- a\n```", 5, 0, "```\n- a\n```", 5, 0, "code stays"
+    ACT   "toggleTask:", "- a\n- b\n", 1, 0, "- [ ] a\n- b\n", 1, 0, "the caret in front of the box stays there"
+    ACT   "toggleTask:", "x\n- a\n- b", 3, 6, "x\n- [ ] a\n- [ ] b", 3, 14, "the last line has no line end"
+    UNDO  "undo"
+    mov   w20, #1
+    TEXT_IS "x\n- a\n- b"
+    mov   w0, w20
+    CHECK "one undo takes all boxes back"
+
+    ACT   "joinLines:", "- a\n- b\n- c", 0, 11, "- a b c", 5, 0, "Join takes the markers of the items that are joined"
+    ACT   "joinLines:", "- [ ] a\n  - [x] b", 6, 0, "- [ ] a b", 7, 0, "with the box, a nested one too"
+    ACT   "joinLines:", "1. a\n2. b", 3, 0, "1. a b", 4, 0, "numbers"
+    ACT   "joinLines:", "- a\n  14. b", 2, 0, "- a 14. b", 3, 0, "a number in the text of an item stays"
+    ACT   "joinLines:", "born in\n1986. b", 2, 0, "born in 1986. b", 7, 0, "and one in a paragraph"
+    ACT   "joinLines:", "a\n- b", 0, 0, "a b", 1, 0, "a plain line takes the words of the item"
+    ACT   "joinLines:", "## a\n## b", 3, 0, "## a b", 4, 0, "the # of a heading goes"
+    ACT   "joinLines:", "a\n#b", 0, 0, "a #b", 1, 0, "a tag stays"
+    ACT   "joinLines:", "```\na\n# b\n```", 4, 0, "```\na # b\n```", 5, 0, "in code all signs stay"
+    ACT   "joinLines:", "> - a\n> - b", 4, 0, "> - a b", 5, 0, "items in a quote"
+    ACT   "joinLines:", "- a\n- \n- b", 0, 10, "- a b", 3, 0, "an empty item gives no blank"
+    ACT   "joinLines:", "- a\n- - -\nb", 2, 0, "- a - - -\nb", 3, 0, "a line of dashes is no item"
+    ACT   "joinLines:", "- a\n- -b", 2, 0, "- a -b", 3, 0, "only the marker goes"
+    KEYED "moveToBeginningOfParagraphAndModifySelection:", "- \327\251\327\234\327\225\327\235", 6, 0, "- \327\251\327\234\327\225\327\235", 2, 4, "Hebrew words too"
+    KEYED "moveToBeginningOfParagraphAndModifySelection:", "- one\n- \327\251\327\234\327\225\327\235 \327\251\327\234\327\225\327\235\n- z", 12, 0, "- one\n- \327\251\327\234\327\225\327\235 \327\251\327\234\327\225\327\235\n- z", 8, 4, "and in the second item"
+    ACT   "joinLines:", "- a\n  1. b\n  2. c", 0, 16, "- a b c", 5, 0, "numbers of a nested list go"
+    ACT   "joinLines:", " 9. a\n10. b", 2, 0, " 9. a b", 5, 0, "numbers of two widths"
+    ACT   "joinLines:", "a\n```sh\n# c\n- d\n```", 0, 21, "a ```sh # c - d ```", 15, 0, "code below the first line keeps its signs"
+    ACT   "joinLines:", "\n- b\n- c", 0, 8, "- b c", 3, 0, "an empty first line"
+    ACT   "joinLines:", "- a\n  b\n- c", 7, 0, "- a\n  b c", 7, 0, "from the second line of an item"
+    ACT   "joinLines:", "- a\n-\n- b", 0, 9, "- a b", 3, 0, "a bare marker goes"
+    ACT   "joinLines:", "a\n#\tb", 0, 0, "a b", 1, 0, "a tab behind the #"
+    ACT   "toggleTask:", "a | b\n--|--\n2. c | d", 14, 0, "a | b\n--|--\n2. c | d", 14, 0, "a number in a table is no item"
+
+.macro GROWS from, at, len, now, nowlen, name
+    START "\from", \at, \len
+    ldr   x0, [x28, #G_TV]
+    mov   x2, #0
+    msg   "selectParagraph:"
+    AT    \now, \nowlen
+    mov   w0, w20
+    CHECK "\name"
+.endm
+    GROWS "ab\ncd\nef", 1, 0, 0, 3, "Select Line takes the line"
+    GROWS "ab\ncd\nef", 0, 3, 0, 6, "the same key again adds the next one"
+    GROWS "ab\ncd\nef", 0, 6, 0, 8, "up to the last"
+    GROWS "ab\ncd\nef", 0, 8, 0, 8, "and no more"
+    GROWS "ab\ncd\nef", 0, 2, 0, 3, "words that are selected become their line first"
+    GROWS "ab\n\nef", 0, 3, 0, 4, "an empty line is a line"
+    GROWS "", 0, 0, 0, 0, "an empty text"
+
+.macro FOOT from, len, text, name
+    START "\from", 0, \len
+    ldr   x0, [x28, #G_SLEFT]
+    ns    x1, "\text"
+    bl    says
+    CHECK "\name"
+.endm
+    FOOT  "ab\ncd\nef", 5, "(5 selected in 2 lines)", "the status line counts the selected lines"
+    FOOT  "ab\ncd\nef", 3, "(3 selected)", "a line with its end is one line"
+    FOOT  "ab\ncd\nef", 8, "in 3 lines)", "all three"
+    FOOT  "ab\ncd\nef", 1, "(1 selected)", "one character"
+
+    ldr   x0, [x28, #G_APP]
+    msg   "mainMenu"
+    mov   x2, #2
+    msg   "itemAtIndex:"
+    msg   "submenu"
+    mov   x19, x0
+    ns    x2, "Paste and Match Style"
+    msg   "itemWithTitle:"
+    msg   "action"
+    selr  x9, "pasteAsPlainText:"
+    cmp   x0, x9
+    cset  w20, eq
+    mov   x0, x19
+    ns    x2, "Delete"
+    msg   "itemWithTitle:"
+    msg   "action"
+    selr  x9, "delete:"
+    cmp   x0, x9
+    csel  w20, w20, wzr, eq
+    ldr   x0, [x28, #G_TV]               // its paste is not taken for typed text
+    selr  x2, "pasteAsPlainText:"
+    msg   "methodForSelector:"
+    LA    x9, q_read
+    cmp   x0, x9
+    csel  w0, w20, wzr, eq
+    CHECK "Edit has Delete and Paste and Match Style"
     RETN
 
 // enabled(x0 selector) -> w0 1 if a menu item with that action is on
