@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Łazienki",
+        "area": 76.05
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.0355,
+          52.2148
+        ]
+      }
+    }
+  ]
+}

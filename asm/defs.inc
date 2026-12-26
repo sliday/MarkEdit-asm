@@ -89,6 +89,31 @@
 .set K_Emoji, 57
 .set K_COUNT, 58
 
+// File kinds, see FORMATS.md
+.set FT_MD, 0
+.set FT_TEXT, 1
+.set FT_JSON, 2
+.set FT_XML, 3
+.set FT_HTML, 4
+.set FT_CSV, 5
+.set FT_COUNT, 6
+
+// Classes of source text, one byte per text byte. Names in the same order: kind.s, xnames
+.set X_NONE, 0
+.set X_PUNCT, 1
+.set X_KEY, 2
+.set X_STRING, 3
+.set X_NUMBER, 4
+.set X_WORD, 5
+.set X_COMMENT, 6
+.set X_ESCAPE, 7
+.set X_TAG, 8
+.set X_ATTR, 9
+.set X_DECL, 10
+.set X_RAW, 11
+.set X_ERROR, 12
+.set X_COUNT, 13
+
 // LA reg, symbol: address of a symbol of this image (any section, any module)
 .macro LA reg, sym
     adrp  \reg, \sym@PAGE

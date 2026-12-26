@@ -1,0 +1,6 @@
+<!DOCTYPE note [
+  <!ENTITY me "a > ]> b">
+  <!-- it's fine -->
+]>
+<note id="" name="N&amp;1"><to>Bob</to> and <b>all</b> &me;</note>
+<?done yes?>

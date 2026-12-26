@@ -1,0 +1,11 @@
+0	5	Key
+5	6	Punct
+6	12	Key
+12	13	Punct
+13	17	Key
+28	29	Punct
+33	34	Punct
+34	39	String
+50	51	Punct
+51	53	Number
+53	54	Punct

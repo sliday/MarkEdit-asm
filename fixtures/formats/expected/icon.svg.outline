@@ -1,0 +1,7 @@
+1	0	58	1	svg
+2	58	83	1	g body
+3	83	108	1	path
+3	108	140	1	circle
+2	144	171	2	text
+3	172	179	2	tspan
+3	189	196	2	tspan

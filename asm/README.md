@@ -1,6 +1,6 @@
 # medit in ARM64 assembly
 
-The program of `../SPEC.md`, for Apple Silicon and macOS 26.0 or later. No compiler output is shipped; C and JavaScript are tests only.
+The program of `../SPEC.md`, plus the file kinds of `FORMATS.md` (text, JSON, XML, HTML, CSV), for Apple Silicon and macOS 26.0 or later. No compiler output is shipped; C and JavaScript are tests only.
 
 ## Build
     ./build.sh                 # -> bin/medit
@@ -15,7 +15,11 @@ Build to another place while you test, then copy. Needs the Xcode command line t
     ./test_inline.sh DIR [COUNT] [SEED]       # inline.s against lezer
     clang -O1 -mcpu=apple-m4 -I . test_block.c obj/medit/{rt,block,inline}.o -o /tmp/tb   # after build.sh
     node test_block.mjs /tmp/tb --full --count 3000 --seed 5   # blocks and inline against lezer
-    ./test_app.sh [DIR]                       # window, save, undo
+    ./test_app.sh [DIR]                       # window, save, undo, file kinds
+    bin/medit view-selftest DIR               # reader views: tree, tidy text, table, page; DIR must exist
+    MEDIT_PARTS=1 bin/medit view-selftest DIR # one part (bits: tree cases text grid page jump pictures)
+    python3 test_json.py [BIN] [SECONDS] [SEED]     # the same for test_markup.py, test_csv.py and test_nodes.py
+    python3 ../eval/formats_gate.py BIN       # fixed files; ../eval/formats.py BIN: random and hostile ones
     ./package.sh [FOLDER]                     # MarkEdit-asm.app
     python3 ../eval/run.py BIN --name X       # the gate; ../eval/fuzz.py and hostile.py go further
 
@@ -31,6 +35,14 @@ Tests need node; the oracle packages are in `../oracle/node_modules`.
 | `block.s` | block parser, one line at a time; calls `_md_inline` for each leaf |
 | `inline.s`, `inline_tab.s` | inline parser; the table file comes from `test_inline_gen_tab.mjs` |
 | `tools.s` | tokens, toc, eol, find, fuzzy, fmt |
+| `kind.s` | which kind of file, and the way to its scanner |
+| `json.s`, `markup.s`, `csv.s` | colours, outline and tidy text of each kind; contract in `FORMATS.md` |
+| `nodes.s`, `nodes.inc` | the tree of a JSON, XML or HTML text, and which rows of it show |
+| `view.s`, `view_defs.inc` | reader views; `view_selftest.s` is its own check |
+| `tree.s` | the reader view that shows the tree: drawing, keys, mouse, find, copy |
+| `qol.s` | small comforts of the window: list continuation, new lines with a margin, links, text size, reload, recent files (`../QOL.md`) |
+| `lines.s` | commands on whole lines: Tab, Delete, Duplicate, Move and Join Lines, Go to Line, Code Block, Horizontal Line, headings |
+| `links.s` | Cmd+click: the box of a to-do; a link, which one it is and where it may go |
 | `app.s`, `app_defs.inc` | window; `app_selftest.s` is its own check |
 
 Flow: load, normalise line ends, `_md_parse` gives a pre-order array of 16-byte nodes, a tool writes into the out arena, one write.
@@ -45,6 +57,9 @@ Example: `==mark==`. The ids are in table order, so add new kinds at the end.
 5. **Window:** `app.s`, `kindop`: one style byte for each kind.
 6. **fmt:** a block that can run over a blank line at top level must be known to `fmt_region` in `tools.s`. If it is not, `fmt bold` can be wrong. `test_fmt_local.sh` finds this when its word list has the syntax.
 7. Run the tests above.
+
+## Add a file kind
+`defs.inc`: `FT_*`. `kind.s`: name, extensions, a branch in `_f_scan` (and `_f_tidy`). `build.sh`: the module and its stubs. `app.s`: the kind's name in the status line. `view.s`: `view_has`, if it has a reader view. Then `Info.plist`, `FORMATS.md` and `../eval/formats.py`.
 
 ## Traps
 - `x18` is not ours. 64 zero bytes follow each text, so vector loads may read past its end.

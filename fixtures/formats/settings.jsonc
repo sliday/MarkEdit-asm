@@ -1,0 +1,6 @@
+{
+  // where the "site" lives
+  "url": "http://localhost:8080/", /* not https */
+  "tabs": [1, 2, ],
+  "on": true,
+}

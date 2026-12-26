@@ -3,6 +3,7 @@
 // Plan: parse all arguments into the job block, load and check the file, run the job (output in J_OUTA), write.
 //   x28 = g (job block) in every routine here
 .include "defs.inc"
+.include "nodes.inc"
 .section __TEXT,__text,regular,pure_instructions
 .globl _main
 
@@ -23,7 +24,8 @@
 .set J_SCRA,   152
 .set J_OUTA,   176
 .set J_TIMEA,  200
-.set J_SIZE,   224
+.set J_TREEA,  224
+.set J_SIZE,   248
 
 .set C_TOKENS, 0
 .set C_TOC,    1
@@ -31,6 +33,11 @@
 .set C_FIND,   3
 .set C_FUZZY,  4
 .set C_FMT,    5
+.set C_KIND,   6        // from here on: any file kind, see FORMATS.md
+.set C_MARKS,  7
+.set C_OUTLN,  8
+.set C_TIDY,   9
+.set C_TREE,   10
 
 .macro DIE msg
     LA    x0, \msg
@@ -60,6 +67,8 @@ _main:
     b.eq  Lsnap
     cmp   w0, #3
     b.eq  Lself
+    cmp   w0, #4
+    b.eq  Lvself
     cmp   w0, #2
     b.ne  1f
     cmp   w19, #4                           // medit bench CMD N ...
@@ -111,6 +120,12 @@ Lself:                                      // hidden: medit app-selftest DIR
     b.ne  Lusage
     ldr   x0, [x20, #16]
     bl    _app_selftest
+    b     Lreturn
+Lvself:                                     // hidden: medit view-selftest DIR
+    cmp   w19, #3
+    b.ne  Lusage
+    ldr   x0, [x20, #16]
+    bl    _view_selftest
 Lreturn:
     ldp   x19, x20, [sp, #16]
     ldp   x21, x28, [sp, #32]
@@ -200,6 +215,8 @@ parse_job:
     b.eq  Lpj_eol
     cmp   w0, #C_FMT
     b.eq  Lpj_fmt
+    cmp   w0, #C_KIND
+    b.hs  9f
     ldr   x0, [x20, #16]                    // needle or query: must be UTF-8 too
     str   x0, [x28, #J_ARG]
     bl    _strlen
@@ -362,6 +379,8 @@ run:
     b.eq  Lr_fuzzy
     cmp   w21, #C_FMT
     b.eq  Lr_fmt
+    cmp   w21, #C_KIND
+    b.hs  Lr_any
     add   x2, x28, #J_NODEA                 // tokens, toc
     add   x3, x28, #J_SCRA
     cbnz  w21, Lr_toc
@@ -378,6 +397,113 @@ Lr_toc:                                     // the outline needs no inline nodes
     add   x4, x28, #J_OUTA
     bl    _t_toc
     b     Lr_ok
+Lr_any:                                     // x19 text, x20 length, w21 command
+    ldr   x0, [x28, #J_PATH]
+    mov   x1, x19
+    mov   x2, x20
+    bl    _t_kind
+    str   w0, [x28, #J_KIND]
+    cmp   w21, #C_KIND
+    b.eq  Lr_kind
+    cmp   w21, #C_TIDY
+    b.eq  Lr_tidy
+    cmp   w21, #C_TREE
+    b.ne  2f
+    sub   w9, w0, #FT_JSON                  // json, xml, html
+    cmp   w9, #2
+    b.hi  Lr_notree
+2:  cbnz  w0, 1f
+    cmp   w21, #C_OUTLN
+    b.ne  Lr_ok
+    mov   x0, x19
+    mov   x1, x20
+    add   x2, x28, #J_NODEA
+    add   x3, x28, #J_SCRA
+    b     Lr_toc
+1:  add   x0, x28, #J_NODEA                 // class bytes
+    add   x1, x20, #TEXT_SLACK
+    bl    _ar_alloc
+    str   x0, [x28, #J_FROM]
+    mov   w1, #0
+    add   x2, x20, #TEXT_SLACK
+    bl    _memset
+    ldr   w0, [x28, #J_KIND]
+    mov   x1, x19
+    mov   x2, x20
+    ldr   x3, [x28, #J_FROM]
+    add   x4, x28, #J_OUTA
+    add   x5, x28, #J_SCRA
+    bl    _f_scan
+    cmp   w21, #C_OUTLN
+    b.eq  Lr_ok
+    ldr   x9, [x28, #J_OUTA]                // drop the outline
+    str   x9, [x28, #J_OUTA + A_CUR]
+    cmp   w21, #C_TREE
+    b.eq  Lr_tree
+    ldr   x0, [x28, #J_FROM]
+    mov   x1, x20
+    add   x2, x28, #J_OUTA
+    bl    _t_marks
+    b     Lr_ok
+Lr_tree:                                    // x0 = first error of the scan
+    ldr   w3, [x28, #J_KIND]
+    cmp   w3, #FT_HTML                      // HTML has no errors
+    ccmn  x0, #1, #4, ne
+    b.eq  1f
+    DIE   Lm8
+1:  ldr   x0, [x28, #J_SCRA]
+    str   x0, [x28, #J_SCRA + A_CUR]
+    mov   x0, x19
+    mov   x1, x20
+    ldr   x2, [x28, #J_FROM]
+    add   x4, x28, #J_TREEA        // nodes: an arena of their own, the class bytes stand in J_NODEA
+    add   x5, x28, #J_SCRA
+    ldr   x9, [x4]
+    cbnz  x9, 2f
+    mov   x0, x4
+    mov   x1, #NODES_MOST << D_SHIFT
+    bl    _ar_init
+    b     1b
+2:  ldr   w3, [x28, #J_KIND]
+    bl    _n_index
+    cmn   x0, #1
+    b.ne  3f
+    DIE   Lm10
+3:  mov   x1, x0
+    ldr   x0, [x28, #J_TREEA]
+    ldr   x9, [x28, #J_N]                   // the bench clock stops after the index
+    cbnz  x9, Lr_ok
+    add   x2, x28, #J_OUTA
+    bl    _n_list
+    b     Lr_ok
+Lr_notree:
+    DIE   Lm11
+Lr_kind:
+    LA    x1, _t_kinds
+    add   x19, x1, w0, uxtw #4
+    mov   x0, x19
+    bl    _strlen
+    mov   x2, x0
+    mov   x1, x19
+    add   x0, x28, #J_OUTA
+    bl    _out_put
+    add   x0, x28, #J_OUTA
+    adr   x1, Lnl
+    mov   x2, #1
+    bl    _out_put
+    b     Lr_ok
+Lr_tidy:
+    mov   x1, x19
+    mov   x2, x20
+    add   x3, x28, #J_OUTA
+    add   x4, x28, #J_SCRA
+    bl    _f_tidy
+    cmn   x0, #1
+    b.eq  Lr_ok
+    cmn   x0, #2
+    b.eq  2f
+    DIE   Lm8
+2:  DIE   Lm9
 Lr_eol:
     mov   x0, x19
     mov   x1, x20
@@ -525,14 +651,14 @@ write_all:
 
 .section __TEXT,__const
 // lists end with an empty string
-Ls_top: .asciz "app", "app-snapshot", "bench", "app-selftest", ""
-Lcmds:  .asciz "tokens", "toc", "eol", "find", "fuzzy", "fmt", ""
-Largc:  .byte 3, 3, 4, 4, 4, 6              // argc with FILE
+Ls_top: .asciz "app", "app-snapshot", "bench", "app-selftest", "view-selftest", ""
+Lcmds:  .asciz "tokens", "toc", "eol", "find", "fuzzy", "fmt", "kind", "marks", "outline", "tidy", "tree", ""
+Largc:  .byte 3, 3, 4, 4, 4, 6, 3, 3, 3, 3, 3           // argc with FILE
 Leols:  .asciz "detect", "lf", "crlf", "cr", ""
 Lfmts:  .asciz "bold", "italic", "strike", "code", "h1", "h2", "h3", "h4", "h5", "h6", "quote", "bullet", "number", "todo", ""
 
 .cstring                                        // out of the code: a text word can look like an instruction
-Lm0: .asciz "usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO|bench CMD N [ARGS]|app|app-snapshot FILE [OUT.png]"
+Lm0: .asciz "usage: medit tokens|toc|eol MODE|find NEEDLE|fuzzy QUERY|fmt KIND FROM TO|kind|marks|outline|tidy|tree|bench CMD N [ARGS]|app|app-snapshot FILE [OUT.png]"
 Lm1: .asciz "bad number"
 Lbundle: .asciz ".app/Contents/MacOS/"
 Lm2: .asciz "bad selection: need FROM <= TO <= length, both on character boundaries"
@@ -541,3 +667,7 @@ Lm4: .asciz "cannot read the file"
 Lm5: .asciz "file is too large"
 Lm6: .asciz "file is not valid UTF-8"
 Lm7: .asciz "cannot write the output"
+Lm8: .asciz "the text is not well formed"
+Lm9: .asciz "no tidy text for this kind of file"
+Lm10: .asciz "the tree has too many parts"
+Lm11: .asciz "no tree for this kind of file"

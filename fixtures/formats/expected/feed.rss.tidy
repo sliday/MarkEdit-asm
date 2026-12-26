@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>News &amp; notes</title>
+    <link>https://example.com/?a=1&amp;b=2</link>
+    <!-- one item -->
+    <item id="n1">
+      <title>First</title>
+      <description><![CDATA[<p>Hi & bye</p>]]></description>
+    </item>
+    <item name="second">
+      <guid isPermaLink="false">42</guid>
+      <empty> </empty>
+    </item>
+  </channel>
+</rss>

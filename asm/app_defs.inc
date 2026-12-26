@@ -169,10 +169,28 @@ Ldb\@: .double \v
     V G_MARKED, 4           // find colours are on the layout
     V G_SHORT, 4            // G_TEXT does not hold the whole text: do not save
     V G_MIXED, 4            // the file mixes line endings and the user does not know yet
-    V G_PAD, 4
+    V G_KIND, 4             // FT_*
+    V G_READER, 4           // the reader view covers the text
+    V G_HASV, 4             // this kind has a reader view
+    V G_VIEWPREF, 4         // MEDIT_VIEW: 0 by kind, 1 source, 2 reader
+    V G_NOSIDE, 4           // the user hid the outline
+    V G_ATTRX, 8*X_COUNT    // attribute dictionaries by class, for all kinds but markdown
+    V G_PARASRC             // their paragraph style
+    V G_HOLD, 4             // app_load goes to the reader view: see quiet
+    V G_OWED, 4             // the source text still needs base() and its first line on top; 2: only the last
+    V G_RDERR               // why there is no reader view: C string or 0
+    V G_VBTN                // Show Source / Show Reader
+    V G_UNDO                // the undo manager of the document
+    V G_UNDO0               // an empty one, for the reader view
+    V G_PT, 4               // points of the body text
+    V G_OURS, 4             // `replace` is at work: not the user's typing
+    V G_TEXTCLASS
+    V G_BOARD               // self-test: its own clipboard, else 0
+    V G_STORE               // self-test: a dictionary for the places of files, else 0
+    V G_LOCKED, 4           // the file has no write rights: a save will refuse
     V G_SIZE, 0
 
-// style byte: bits 0-1 size (0 body, 1-3 headings), 2 mono, 3 bold, 4 italic, 5-7 role
+// style byte of markdown (all other kinds: the class X_*): bits 0-1 size (0 body, 1-3 headings), 2 mono, 3 bold, 4 italic, 5-7 role
 .set S_MONO, 4
 .set S_BOLD, 8
 .set S_ITAL, 16
@@ -185,3 +203,4 @@ Ldb\@: .double \v
 .set R_STRIKE, 6
 .set R_HTML, 7
 .set STYLE_UNKNOWN, 255
+.set PT_BODY, 15            // the sizes in app.s are made for this

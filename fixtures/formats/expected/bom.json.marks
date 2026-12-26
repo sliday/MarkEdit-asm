@@ -1,0 +1,9 @@
+3	4	Punct
+4	7	Key
+7	8	Punct
+8	9	Number
+9	10	Punct
+10	13	Key
+13	14	Punct
+14	17	Number
+17	18	Punct
