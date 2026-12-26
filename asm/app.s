@@ -4167,6 +4167,17 @@ FN mkpane
     str   x0, [x28, #G_SLEFT]
     mov   x2, #4                         // truncate the tail
     msg   "setLineBreakMode:"
+    cls   x0, NSClickGestureRecognizer
+    bl    _objc_alloc
+    ldr   x2, [x28, #G_CTL]
+    selr  x3, "statusClick:"
+    msg   "initWithTarget:action:"
+    mov   x20, x0
+    mov   x2, x0
+    ldr   x0, [x28, #G_SLEFT]
+    msg   "addGestureRecognizer:"
+    mov   x0, x20
+    bl    _objc_release
     mov   x0, x19
     rect  401, 7, 260, 14
     ns    x1, ""
@@ -4739,6 +4750,7 @@ METHOD "menuHasKeyEquivalent:forEvent:target:action:", q_nokeys, "B@:@@^@^:"
 METHOD "revertToSaved:", q_revert, "v@:@"
 METHOD "revealFile:", q_reveal, "v@:@"
 METHOD "copyPath:", q_copypath, "v@:@"
+METHOD "statusClick:", q_ruler, "v@:@"
 METHOD "insertLink:", q_link, "v@:@"
 METHOD "insertImage:", q_link, "v@:@"
 METHOD "insertRule:", l_rule, "v@:@"

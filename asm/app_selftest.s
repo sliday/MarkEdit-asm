@@ -1172,6 +1172,7 @@ FN links
     bl    round9
     bl    round10
     bl    round11
+    bl    round12
     GOTO  "a [w **b**](http://a.b/c \"t\") d", 6, "http://a.b/c", "Cmd+click on the words of a link"
     GOTO  "a [w **b**](http://a.b/c \"t\") d", 14, "http://a.b/c", "on its address"
     GOTO  "a [w](http://a.b) d", 0, "", "beside it: no link"
@@ -4188,6 +4189,171 @@ FN round11, 64
     bl    m_done
     mov   w0, w20
     CHECK "Find Next works from the outline"
+    RETN
+
+.macro LAYS text, from, at, len, did, want, now, name // paste of lines
+    BYTES x0, x1, "\from"
+    bl    load
+    bl    app_flush
+    mov   x0, #\at
+    mov   x1, #\len
+    bl    select
+    cstr  x0, "\text"
+    bl    lay
+    cmp   w0, #\did
+    cset  w20, eq
+    TEXT_IS "\want"
+    AT    \now, (\len * (1 - \did))
+    mov   w0, w20
+    CHECK "\name"
+.endm
+FN lay                                   // (x0 C string) -> w0 what q_paste_block says
+    bl    nsc
+    mov   x19, x0
+    ldr   x0, [x28, #G_BOARD]
+    msg   "clearContents"
+    ldr   x0, [x28, #G_BOARD]
+    mov   x2, x19
+    ext   x3, _NSPasteboardTypeString
+    msg   "setString:forType:"
+    ldr   x0, [x28, #G_BOARD]
+    bl    q_paste_block
+    mov   w19, w0
+    bl    turn
+    mov   w0, w19
+    RETN
+FN round12, 64
+    LAYS  "b\nc", "> a ", 4, 0, 1, "> a b\n> c", 9, "lines pasted into a quote get its mark"
+    LAYS  "b\r\nc\rd", "> > a", 5, 0, 1, "> > ab\n> > c\n> > d", 18, "all marks, and plain line ends"
+    LAYS  "b\n\nc\n", "> \nz", 2, 0, 1, "> b\n> \n> c\n> \nz", 13, "empty lines too"
+    LAYS  "x\ny", "> a word", 4, 4, 1, "> a x\n> y", 9, "over selected words"
+    LAYS  "b", "> a", 3, 0, 0, "> a", 3, "one line is a plain paste"
+    LAYS  "b\n> c", "> a", 3, 0, 0, "> a", 3, "a quote in a quote too"
+    LAYS  "b\nc", "a", 1, 0, 0, "a", 1, "and lines in plain text"
+    LAYS  "b\nc", "> a", 0, 0, 0, "> a", 0, "and in front of the mark"
+    LAYS  "b\nc", "- a", 3, 0, 0, "- a", 3, "and in an item"
+    LAYS  "b\nc", "```\n> a\n```", 7, 0, 0, "```\n> a\n```", 7, "and in a code block"
+    LAYS  "b\nc", "> - a", 5, 0, 1, "> - ab\n> c", 10, "a list in a quote"
+    LAYS  "- a\n- b\n", "- ", 2, 0, 1, "- a\n- b", 7, "a list pasted into an empty item takes its place"
+    LAYS  "1. a\n2. b", "x\n\n- [ ] \nz", 9, 0, 1, "x\n\n1. a\n2. b\nz", 12, "of a to-do too"
+    LAYS  "- a\n  - b", "- x\n  - ", 8, 0, 1, "- x\n  - a\n    - b", 17, "with the margin of the item"
+    LAYS  "- a\n- b", "> - ", 4, 0, 1, "> - a\n> - b", 11, "in a quote"
+    LAYS  "- a", "- ", 2, 0, 1, "- a", 3, "one item"
+    LAYS  "- a\n- b", "- x", 3, 0, 0, "- x", 3, "not into an item with words"
+    LAYS  "a\nb", "- ", 2, 0, 0, "- ", 2, "nor words into an empty item"
+    LAYS  "-a", "- ", 2, 0, 0, "- ", 2, "-a is no item"
+    LAYS  "- \303\251\n- \360\237\230\200", "\303\251\n\n- ", 5, 0, 1, "\303\251\n\n- \303\251\n- \360\237\230\200", 11, "characters of more bytes"
+    LAYS  "- a\n> - b", "> - ", 4, 0, 0, "> - ", 4, "a list that has the marks of a quote"
+    LAYS  "b\nc", "> ```\n> a\n> ```", 9, 0, 1, "> ```\n> ab\n> c\n> ```", 14, "code in a quote"
+    LAYS  "- a\n- b", "- ", 2, 0, 1, "- a\n- b", 7, "once more"
+    UNDO  "undo"
+    TEXT_IS "- "
+    mov   w0, w20
+    CHECK "one undo takes it back"
+
+    KEYED "moveToLeftEndOfLine:", "- one two", 7, 0, "- one two", 2, 0, "Cmd+Left in an item goes to its first word"
+    KEYED "moveToLeftEndOfLine:", "- one two", 2, 0, "- one two", 0, 0, "from there to the start of the line"
+    KEYED "moveToLeftEndOfLine:", "x\n1. [ ] a\n2. [x] one", 21, 0, "x\n1. [ ] a\n2. [x] one", 18, 0, "behind the box of a to-do"
+    KEYED "moveToLeftEndOfLine:", "> > \303\251 b", 6, 0, "> > \303\251 b", 4, 0, "in a quote"
+    KEYED "moveToLeftEndOfLine:", "one two", 5, 0, "one two", 0, 0, "in plain text to the start"
+    KEYED "moveToLeftEndOfLine:", "```\n- a b\n```", 8, 0, "```\n- a b\n```", 4, 0, "in code too"
+    KEYED "deleteToBeginningOfLine:", "- one two", 6, 0, "- two", 2, 0, "Cmd+Backspace in an item leaves the marker"
+    KEYED "deleteToBeginningOfLine:", "- two", 2, 0, "two", 0, 0, "a second one takes it"
+    KEYED "deleteToBeginningOfLine:", "a\n> one", 7, 0, "a\n> ", 4, 0, "in a quote it leaves the mark"
+    KEYED "deleteToBeginningOfLine:", "a\none two", 6, 0, "a\ntwo", 2, 0, "in plain text all goes"
+    UNDO  "undo"
+    mov   w20, #1
+    TEXT_IS "a\none two"
+    mov   w0, w20
+    CHECK "undo"
+    START "- a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a b", 700, 0         // an item of many lines on the screen
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "moveToLeftEndOfLine:"
+    msg   "doCommandBySelector:"
+    ldr   x0, [x28, #G_TV]
+    msg   "selectedRange"
+    cmp   x0, #500
+    mov   x9, #700
+    ccmp  x0, x9, #2, hi
+    csel  w20, w20, wzr, lo
+    mov   x0, #20
+    mov   x1, #0
+    bl    select
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "moveToLeftEndOfLine:"
+    msg   "doCommandBySelector:"
+    AT    2, 0
+    mov   w0, w20
+    CHECK "in a long item the key goes to the start of the line on the screen"
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "moveToRightEndOfLine:"
+    msg   "doCommandBySelector:"
+    ldr   x0, [x28, #G_TV]
+    msg   "selectedRange"
+    cmp   x0, #20
+    cset  w20, hi
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "deleteToBeginningOfLine:"
+    msg   "doCommandBySelector:"
+    AT    2, 0
+    mov   w0, w20
+    CHECK "from the right end of its first line on the screen the marker stays"
+    KEYED "moveToLeftEndOfLine:", "- \327\251\327\234\327\225\327\235 \327\251\327\234\327\225\327\235", 6, 0, "- \327\251\327\234\327\225\327\235 \327\251\327\234\327\225\327\235", 11, 0, "Hebrew words end at the left"
+    KEYED "deleteWordBackward:", "one\n- two", 6, 0, "one\ntwo", 4, 0, "Option+Backspace behind a marker takes only the marker"
+    KEYED "deleteWordBackward:", "one\n- two", 9, 0, "one\n- ", 6, 0, "behind a word the word"
+
+    START "ab\ncd\nef", 0, 0
+    cstr  x0, "my file2.md:2:2: error: x"
+    bl    l_to
+    and   w20, w20, w0
+    AT    4, 0
+    cstr  x0, "/a/b.c:3"
+    bl    l_to
+    and   w20, w20, w0
+    AT    6, 0
+    cstr  x0, "a:2: words"
+    bl    l_to
+    and   w20, w20, w0
+    AT    3, 0
+    cstr  x0, "1:2x"
+    bl    l_to
+    cmp   w0, #0
+    csel  w20, w20, wzr, eq
+    cstr  x0, "L12:2"
+    bl    l_to
+    cmp   w0, #0
+    csel  w20, w20, wzr, eq
+    cstr  x0, "line 1:2"
+    bl    l_to
+    cmp   w0, #0
+    csel  w20, w20, wzr, eq
+    cstr  x0, "3:see 10:30"
+    bl    l_to
+    and   w20, w20, w0
+    AT    6, 0
+    cstr  x0, "Makefile:2"
+    bl    l_to
+    and   w20, w20, w0
+    AT    3, 0
+    cstr  x0, "words"
+    bl    l_to
+    cmp   w0, #0
+    csel  w20, w20, wzr, eq
+    cstr  x0, "a:123456789012345678901234567890123456"
+    bl    l_to
+    cmp   w0, #0
+    csel  w20, w20, wzr, eq
+    AT    3, 0
+    mov   w0, w20
+    CHECK "Go to Line reads name:line:column"
+    ldr   x0, [x28, #G_SLEFT]
+    msg   "gestureRecognizers"
+    msg   "firstObject"
+    msg   "action"
+    selr  x9, "statusClick:"
+    cmp   x0, x9
+    cset  w0, eq
+    CHECK "a click on the line number is wired to Go to Line"
     RETN
 
 // enabled(x0 selector) -> w0 1 if a menu item with that action is on

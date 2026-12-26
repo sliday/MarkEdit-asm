@@ -624,15 +624,83 @@ FN l_now
     add   x0, x19, #1
     RETN
 
+// named(x0 C string, x1 32 bytes) -> x0 C string, there: the 120:5 of "name.md:120:5: words", as grep and compilers write it, or
+// the 120 of "120:words"; 0 if there is none. A name ends in a letter, or has a dot or a slash: 10:30 is a time. Leaf.
+named:
+    mov   x7, x0
+11: ldrb  w9, [x7], #1
+    sub   w10, w9, #'0'
+    cmp   w10, #9
+    b.ls  11b
+    cmp   w9, #':'
+    b.ne  12f
+    sub   x10, x7, x0
+    cmp   x10, #1
+    b.eq  12f
+    ldrb  w9, [x7]
+    sub   w10, w9, #'0'
+    cmp   w10, #9
+    b.hi  3f
+12: mov   w8, #0                         // 1: a dot or a slash since the last blank
+    mov   w7, #0                         // the character in front
+1:  ldrb  w9, [x0], #1
+    cbz   w9, 8f
+    cmp   w9, #' '
+    csel  w8, wzr, w8, eq
+    cmp   w9, #'.'
+    csinc w8, w8, wzr, ne
+    cmp   w9, #'/'
+    csinc w8, w8, wzr, ne
+    cmp   w9, #':'
+    b.ne  2f
+    cmp   w7, #'@'                       // letters stand behind it
+    cset  w10, hi
+    orr   w10, w10, w8
+    cbz   w10, 2f
+    ldrb  w10, [x0]
+    sub   w10, w10, #'0'
+    cmp   w10, #9
+    b.ls  3f
+2:  mov   w7, w9
+    b     1b
+3:  mov   x11, x1
+    mov   w12, #0                        // colons
+    add   x13, x1, #31
+4:  ldrb  w9, [x0], #1
+    cmp   x11, x13
+    b.hs  8f
+    sub   w10, w9, #'0'
+    cmp   w10, #9
+    b.ls  5f
+    cmp   w9, #':'
+    b.ne  6f
+    cbnz  w12, 6f
+    mov   w12, #1
+5:  strb  w9, [x11], #1
+    b     4b
+6:  strb  wzr, [x11]
+    mov   x0, x1
+    ret
+8:  mov   x0, #0
+    ret
+
 // l_to(x0 C string): go to the line and column that it names -> w0 0 if it names none
-FN l_to
+FN l_to, 32
     mov   x19, x0
     bl    l_now
+    mov   x20, x0
     mov   x1, x0
     mov   x0, x19
     bl    where
+    cbnz  x0, 1f
+    mov   x0, x19
+    mov   x1, sp
+    bl    named
     cbz   x0, 9f
-    bl    l_place
+    mov   x1, x20
+    bl    where
+    cbz   x0, 9f
+1:  bl    l_place
     mov   w0, #1
 9:  RETN
 

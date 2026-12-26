@@ -4,7 +4,7 @@
 .include "view_defs.inc"
 .globl mail, q_setup, q_start, q_command, q_surround, q_paste, q_paste_link, q_valid, q_note, q_noted, q_name, q_heading, q_reload, q_active, q_new, q_revert
 .globl q_trim, q_empty, q_asks, q_same, q_fill, q_pinch, q_word, q_folder, q_spelled, q_nobreak, q_tasks, editable, remember, remembered, item, lineends, incode, listmark, choose, q_read, q_spell, q_split
-.globl back, place, liney, q_last, q_pick, samefile, q_reveal, q_copypath, q_link, q_task, q_bigger, q_smaller, q_actual, q_zoom, q_tip, q_words, q_recent, q_recents, q_nokeys, q_clear, q_keep, words_of, q_leave, q_return
+.globl q_ruler, q_paste_block, back, place, liney, q_last, q_pick, samefile, q_reveal, q_copypath, q_link, q_task, q_bigger, q_smaller, q_actual, q_zoom, q_tip, q_words, q_recent, q_recents, q_nokeys, q_clear, q_keep, words_of, q_leave, q_return
 .text
 
 .macro BEEP                              // silent in the self-test
@@ -1271,7 +1271,18 @@ FN q_command                             // textView:doCommandBySelector:
     b.ne  83f
     bl    unmark
     RETN
-83: selr  x9, "insertTab:"
+83: selr  x9, "deleteWordBackward:"      // AppKit would take the marks and the end of the line above
+    cmp   x19, x9
+    b.eq  84f
+    mov   w20, #0
+    selr  x9, "moveToLeftEndOfLine:"
+    cmp   x19, x9
+    b.eq  85f
+    mov   w20, #1
+    selr  x9, "deleteToBeginningOfLine:"
+    cmp   x19, x9
+    b.eq  85f
+    selr  x9, "insertTab:"
     cmp   x19, x9
     b.ne  81f
     mov   w0, #1
@@ -1284,6 +1295,141 @@ FN q_command                             // textView:doCommandBySelector:
     bl    indent
     RETN
 82: mov   w0, #0
+    RETN
+84: bl    unmark
+    RETN
+85: mov   w0, w20
+    bl    front
+    RETN
+
+// front(w0 0 Cmd+Left, 1 Cmd+Backspace) -> w0 1 if done: the caret goes, or the words go, to the first word of a list item or
+// quote. From there, and on a line below the first one of a long item, the keys are those of AppKit.
+FN front, 16
+    mov   w27, w0
+    bl    editable
+    cbz   w0, 8f
+    ldr   x0, [x28, #G_TV]
+    msg   "selectedRange"
+    cbnz  x1, 8f
+    cbz   x0, 8f
+    mov   x26, x0
+    bl    app_sync
+    ldr   x19, [x28, #G_TEXT]
+    ldr   x20, [x28, #G_LEN]
+    ldr   x9, [x28, #G_MAX]
+    cmp   x20, x9
+    b.hi  8f
+    mov   x0, x19
+    mov   x1, x20
+    mov   x2, x26
+    bl    app_u2b
+    mov   x21, x0                        // caret
+    mov   x2, x0
+    mov   x0, x19
+    mov   x1, x20
+    bl    lineends
+    mov   x22, x0                        // its line
+    mov   x23, x1
+    bl    headof
+    cmp   x0, x22                        // no marks
+    b.eq  8f
+    cmp   x0, x21
+    b.hs  8f
+    add   x9, x19, x0
+    sub   x1, x21, x0
+    mov   x0, x9
+    bl    app_b2u
+    sub   x24, x26, x0                   // the first word
+    ldr   x0, [x28, #G_TV]               // at the right end of a line on the screen, or behind the last character: the one in
+    msg   "selectionAffinity"            // front tells the line
+    cmp   x0, #0
+    ccmp  x21, x23, #2, ne
+    cset  x9, hs
+    sub   x2, x26, x9
+    ldr   x0, [x28, #G_LM]
+    msg   "glyphIndexForCharacterAtIndex:"
+    mov   x25, x0
+    mov   x2, x0
+    mov   x3, sp
+    ldr   x0, [x28, #G_LM]
+    msg   "lineFragmentRectForGlyphAtIndex:effectiveRange:"
+    ldp   x2, x3, [sp]
+    mov   x4, #0
+    ldr   x0, [x28, #G_LM]
+    msg   "characterRangeForGlyphRange:actualGlyphRange:"
+    cmp   x0, x24
+    b.hi  8f
+    cbnz  w27, 2f
+    mov   x2, x25                        // words that run from right to left end at the left
+    ldr   x0, [x28, #G_LM]
+    msg   "locationForGlyphAtIndex:"
+    fmov  x25, d0
+    mov   x2, x24
+    ldr   x0, [x28, #G_LM]
+    msg   "glyphIndexForCharacterAtIndex:"
+    mov   x2, x0
+    ldr   x0, [x28, #G_LM]
+    msg   "locationForGlyphAtIndex:"
+    fmov  d1, x25
+    fcmp  d0, d1
+    b.gt  8f
+2:  ldr   x0, [x28, #G_TV]
+    msg   "breakUndoCoalescing"
+    cbz   w27, 1f
+    mov   x0, x24
+    sub   x1, x26, x24
+    ns    x2, ""
+    bl    replace
+1:  mov   x0, x24
+    mov   x1, #0
+    bl    choose
+    mov   w0, #1
+    RETN
+8:  mov   w0, #0
+    RETN
+
+// headof(x0 start of a line, x1 its end) -> x0 where its words start: behind the quote marks, the list marker and the box; the
+// start of the line if there are none or in code. x1 marker of the item or -1, x2 behind the quote marks. Bytes.
+FN headof, 16
+    mov   x19, x0
+    mov   x2, x1
+    mov   x1, x0
+    ldr   x0, [x28, #G_TEXT]
+    bl    item
+    mov   x20, x0
+    mov   x21, x1
+    mov   x22, x2
+    tbnz  x21, #63, 1f
+    mov   x0, x21
+    bl    codeline
+    cbnz  w0, 1f
+    mov   x0, x21
+    bl    listmark
+    cbnz  w0, 2f
+1:  mov   x21, #-1
+    mov   x22, x20
+2:  cmp   x20, x19
+    b.eq  3f
+    ldr   x9, [x28, #G_TEXT]             // the first > with a margin of blanks
+    mov   x0, x19
+21: ldrb  w10, [x9, x0]
+    cmp   w10, #' '
+    cinc  x0, x0, eq
+    b.eq  21b
+    bl    codeline
+    cbz   w0, 22f
+    cmp   w1, #R_DIM                     // code in a quote: > is dim there, a > of the code itself is not
+    b.ne  8f
+22: cbz   w1, 8f
+    cmp   w1, #R_HTML
+    b.eq  8f
+3:  mov   x0, x22
+    mov   x1, x21
+    mov   x2, x20
+    RETN
+8:  mov   x0, x19
+    mov   x1, #-1
+    mov   x2, x19
     RETN
 
 // infind() -> w0 1 if a field of the find bar takes the keys
@@ -1904,13 +2050,142 @@ FN q_paste_link
 8:  mov   w0, #0
     RETN
 
+// q_paste_block(x0 pasteboard) -> w0 1 if its text went in line by line. In a quote each new line gets the quote marks of this one,
+// but not if one of them has a mark already. A list that comes into an empty item takes the place of its marker, with its margin.
+FN q_paste_block
+    mov   x25, x0
+    bl    editable
+    cbz   w0, 8f
+    ldr   x0, [x28, #G_TV]
+    msg   "selectedRange"
+    mov   x26, x0
+    mov   x27, x1
+    bl    app_sync
+    ldr   x19, [x28, #G_TEXT]
+    ldr   x20, [x28, #G_LEN]
+    ldr   x9, [x28, #G_MAX]
+    cmp   x20, x9
+    b.hi  8f
+    mov   x0, x19
+    mov   x1, x20
+    mov   x2, x26
+    bl    app_u2b
+    mov   x21, x0                        // where the text goes
+    mov   x2, x0
+    mov   x0, x19
+    mov   x1, x20
+    bl    lineends
+    mov   x22, x0                        // the line
+    mov   x23, x1
+    bl    headof
+    cmp   x0, x22                        // plain text: a plain paste
+    b.eq  8f
+    cmp   x2, x21                        // the caret stands in the marks
+    b.hi  8f
+    sub   x9, x0, x22
+    cmp   x9, #NL_MOST
+    b.hi  8f
+    mov   x24, x2                        // end of what each line gets
+    cmp   x0, x21                        // an empty item?
+    ccmp  x21, x23, #0, eq
+    ccmp  x27, #0, #0, eq
+    csinv x20, x1, xzr, eq               // its marker, or -1
+    mov   x0, x25
+    ext   x2, _NSPasteboardTypeString
+    msg   "stringForType:"
+    cbz   x0, 8f
+    ns    x2, "\r\n"
+    ns    x3, "\n"
+    msg   "stringByReplacingOccurrencesOfString:withString:"
+    ns    x2, "\r"
+    ns    x3, "\n"
+    msg   "stringByReplacingOccurrencesOfString:withString:"
+    mov   x25, x0
+    ns    x2, "\n>"
+    msg   "containsString:"
+    tbnz  w0, #0, 8f
+    tbnz  x20, #63, 3f
+    mov   x0, x25
+    msg   "UTF8String"
+    cbz   x0, 8f
+    mov   x9, x0
+1:  ldrb  w10, [x9]
+    cbz   w10, 2f
+    cmp   w10, #10
+    b.eq  2f
+    add   x9, x9, #1
+    b     1b
+2:  sub   x2, x9, x0
+    mov   x1, #0
+    bl    item
+    cbnz  x1, 3f                         // it does not start with a marker
+    sub   x9, x21, x20                   // the marker is ASCII
+    sub   x26, x26, x9
+    mov   x27, x9
+    mov   x24, x20
+    mov   x0, x25
+    ns    x2, "\n"
+    msg   "hasSuffix:"
+    tbz   w0, #0, 5f
+    mov   x0, x25                        // the line has its end already
+    msg   "length"
+    sub   x2, x0, #1
+    mov   x0, x25
+    msg   "substringToIndex:"
+    mov   x25, x0
+    b     5f
+3:  cmp   x24, x22                       // an item with no quote round it
+    b.eq  8f
+    mov   x0, x25
+    ns    x2, "\n"
+    msg   "containsString:"
+    tbz   w0, #0, 8f
+5:  subs  x1, x24, x22
+    b.eq  6f
+    add   x0, x19, x22
+    bl    nsutf
+    cbz   x0, 8f
+    bl    _objc_autorelease
+    mov   x1, x0
+    ns    x0, "\n"
+    bl    join
+    mov   x3, x0
+    mov   x0, x25
+    ns    x2, "\n"
+    msg   "stringByReplacingOccurrencesOfString:withString:"
+    mov   x25, x0
+6:  ldr   x0, [x28, #G_TV]
+    msg   "breakUndoCoalescing"
+    mov   x0, x26
+    mov   x1, x27
+    mov   x2, x25
+    bl    replace
+    mov   x0, x25
+    msg   "length"
+    add   x26, x0, x26
+    mov   x0, x26
+    mov   x1, #0
+    bl    choose
+    ldr   x0, [x28, #G_TV]
+    mov   x2, x26
+    mov   x3, #0
+    msg   "scrollRangeToVisible:"
+    mov   w0, #1
+    RETN
+8:  mov   w0, #0
+    RETN
+
 FN q_paste, 16                           // MeditText paste:
     mov   x19, x0
     mov   x20, x1
     mov   x21, x2
     cls   x0, NSPasteboard
     msg   "generalPasteboard"
+    mov   x22, x0
     bl    q_paste_link
+    cbnz  w0, 9f
+    mov   x0, x22
+    bl    q_paste_block
     cbnz  w0, 9f
     mov   x0, x19
     mov   x1, x20
@@ -2458,6 +2733,21 @@ FN q_reveal                              // revealFile:
     msg   "sharedWorkspace"
     mov   x2, x19
     msg   "activateFileViewerSelectingURLs:"
+9:  RETN
+
+FN q_ruler                               // statusClick: on the line and column, not on the empty rest of the label
+    ldr   x9, [x28, #G_RDERR]            // it says why there is no reader view
+    cbnz  x9, 9f
+    mov   x0, x2
+    ldr   x2, [x28, #G_SLEFT]
+    msg   "locationInView:"
+    fmov  x19, d0
+    ldr   x0, [x28, #G_SLEFT]
+    msg   "intrinsicContentSize"
+    fmov  d1, x19
+    fcmp  d1, d0
+    b.gt  9f
+    bl    l_goto
 9:  RETN
 
 FN q_copypath                            // copyPath:
