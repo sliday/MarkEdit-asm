@@ -8,11 +8,11 @@ here=${0:A:h}
 out=${1:-$(mktemp -d)}
 mkdir -p "$out/obj" "$out/files"
 typeset -A syms
-syms=(tools "_t_tokens _t_toc _t_eol _t_find _t_fuzzy _t_fmt" block "_md_parse _md_blocks" inline "_md_inline _md_inline_cell" kind "_t_kind _t_kinds _f_scan _f_tidy _t_marks" json "_j_scan _j_tidy" markup "_x_scan _x_tidy" csv "_c_scan _c_tidy _c_index _c_cell" view "view_has view_show view_hide view_find view_error view_next view_shoot view_jump" view_selftest "_view_selftest")
+syms=(tools "_t_tokens _t_toc _t_eol _t_find _t_fuzzy _t_fmt" block "_md_parse _md_blocks" inline "_md_inline _md_inline_cell" kind "_t_kind _t_kinds _f_scan _f_tidy _t_marks" json "_j_scan _j_tidy" markup "_x_scan _x_tidy" csv "_c_scan _c_tidy _c_index _c_cell" view "view_has view_show view_hide view_find view_error view_next view_shoot view_jump view_zoom view_zoomed" view_selftest "_view_selftest")
 objs=()
 stubs=$out/obj/stubs.s
 print '.text' > "$stubs"
-for s in app qol lines links app_selftest test_app_main rt block inline tools kind json markup csv nodes view tree view_selftest; do
+for s in app qol lines links replace app_selftest test_app_main rt block inline tools kind json markup csv nodes view tree view_selftest; do
   if [[ -f "$here/$s.s" ]]; then
     clang -c -arch arm64 -mcpu=apple-m4 -I "$here" "$here/$s.s" -o "$out/obj/$s.o"
     objs+=("$out/obj/$s.o")

@@ -13,7 +13,7 @@
 // navigation delegate allows our own load and jumps inside the page, nothing else.
 .include "app_defs.inc"
 .globl vns, inscroll, mkbar, seek, toolong, vclass, count, finder, view_buf, view_needle
-.globl view_has, view_show, view_hide, view_find, view_error, view_next, view_shoot, view_jump
+.globl view_has, view_show, view_hide, view_find, view_error, view_next, view_shoot, view_jump, view_zoom, view_zoomed
 .globl _view_G, _view_mode, _view_box, _view_main, _view_url, _view_board, _view_loaded, _view_count, _view_note, _view_field, _view_rules
 
 .set MAX_TIDY, 64<<20                    // source bytes for tidy text and pages
@@ -1827,7 +1827,7 @@ WFN c_tip, 32                            // tableView:toolTipForCell:rect:tableC
 8:  mov   x0, #0
     RETN
 
-// g_copy: Cmd+C: the selected rows, TAB between cells; TAB and LF in a cell become blanks
+// g_copy: Cmd+C: the selected rows, TAB between cells; TAB and LF in a cell become blanks. All rows: the titles come first
 WFN g_copy
     bl    _objc_autoreleasePoolPush
     mov   x26, x0
@@ -1842,6 +1842,13 @@ WFN g_copy
     b.eq  9f
     ldr   x9, [x27, #W_OUT]
     str   x9, [x27, #W_OUT + A_CUR]
+    mov   x0, x19
+    msg   "count"
+    ldr   x9, [x27, #W_NROWS]
+    sub   x9, x9, #1
+    cmp   x0, x9
+    ccmp  x0, #1, #4, eq
+    csinv x20, x20, xzr, eq
 1:  add   x0, x20, #1
     ldr   x9, [x27, #W_NROWS]
     cmp   x0, x9
@@ -1889,8 +1896,8 @@ WFN g_copy
     add   x21, x23, #1
     b     2b
 6:  mov   x0, x19
-    mov   x2, x20
-    msg   "indexGreaterThanIndex:"
+    add   x2, x20, #1
+    msg   "indexGreaterThanOrEqualToIndex:"
     mov   x20, x0
     mov   x9, #0x7fffffffffffffff
     cmp   x20, x9
@@ -2367,6 +2374,7 @@ WFN page, 16
     str   x0, [x27, #W_BODY]
     ldr   x2, [x27, #W_CTL]
     msg   "setNavigationDelegate:"
+    bl    zoomed
     mov   x0, x23
     mov   w2, #0                         // a preview would load the address
     msg   "setAllowsLinkPreview:"
@@ -2523,6 +2531,49 @@ WFN c_policy                             // webView:decidePolicyForNavigationAct
     ldr   x9, [x20, #16]
     blr   x9
     RETN
+
+// view_zoom(x0 1 bigger, -1 smaller, 0 as it is) -> w0 the new size of the page in tenths, -1 if there is no page or no other size
+.set ZOOM_MIN, 5
+.set ZOOM_MAX, 30
+WFN view_zoom
+    ldr   w9, [x27, #W_MODE]
+    cmp   w9, #M_PAGE
+    b.ne  8f
+    mov   w10, #10
+    ldr   w9, [x27, #W_ZOOM]
+    cmp   w9, #0
+    csel  w9, w10, w9, eq
+    adds  w9, w9, w0
+    cmp   x0, #0
+    csel  w9, w10, w9, eq
+    cmp   w9, #ZOOM_MIN
+    b.lo  8f
+    cmp   w9, #ZOOM_MAX
+    b.hi  8f
+    str   w9, [x27, #W_ZOOM]
+    bl    zoomed
+    ldr   w0, [x27, #W_ZOOM]
+    RETN
+8:  mov   w0, #-1
+    RETN
+
+// view_zoomed(x0 tenths): what the user chose the last time. Anything else counts as none.
+WFN view_zoomed
+    sub   x9, x0, #ZOOM_MIN
+    cmp   x9, #ZOOM_MAX - ZOOM_MIN
+    csel  w9, w0, wzr, ls
+    str   w9, [x27, #W_ZOOM]
+    RETN
+
+WFN zoomed                               // the page gets its size
+    ldr   w9, [x27, #W_ZOOM]
+    cbz   w9, 9f
+    ucvtf d0, w9
+    fmov  d1, #10.0
+    fdiv  d0, d0, d1
+    ldr   x0, [x27, #W_MAIN]
+    msg   "setPageZoom:"
+9:  RETN
 
 c_loaded:
     LA    x9, _view_G

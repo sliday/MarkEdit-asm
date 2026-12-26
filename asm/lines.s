@@ -1,6 +1,6 @@
 // lines.s: commands on whole lines: Tab and Shift+Tab, Delete Line, Go to Line, headings. Same rules as qol.s.
 .include "app_defs.inc"
-.globl indent, parent, l_goto, l_line, l_delete, l_next, l_previous, l_ontop, l_up, l_down, l_double, l_fence, l_rule, l_join
+.globl indent, parent, l_goto, l_line, l_to, l_hint, where, l_delete, l_next, l_previous, l_ontop, l_up, l_down, l_double, l_fence, l_rule, l_join
 .text
 
 .macro BEEP                              // silent in the self-test
@@ -128,7 +128,7 @@ FN change
     RETN
 
 // indent(w0 1 Tab, 0 Shift+Tab) -> w0 1 if done, 0 if the key is a plain one. A list item goes under the item above it, so that
-// Markdown nests it, or back to the item around it. Other lines move by two spaces, for Tab only if more than one is selected.
+// Markdown nests it, or back to the item around it. Other lines move by two spaces, for Tab only if something is selected.
 // What is nested in the item moves with it.
 // A number that starts a nested list becomes 1: any other number is text of the paragraph above it.
 // sp: 0 selection, 16 text of the first line is an item, 24 change of the first line, 32 selected lines but one,
@@ -252,7 +252,9 @@ FN indent, 48
     mov   x26, x0
     b     4f
 3:  cbz   w27, 4f
-    cbz   x26, 8f                        // Tab in one line is a tab
+    ldr   x9, [sp, #8]                   // Tab in one line is a tab, but it does not take the place of selected words
+    orr   x9, x9, x26
+    cbz   x9, 8f
 4:  add   x9, x26, #1
     madd  x0, x9, x25, xzr
     sub   x9, x22, x21
@@ -346,7 +348,7 @@ FN indent, 48
     ldr   x10, [sp, #40]
     cmp   x1, x9
     ccmp  x10, #0, #0, eq
-    b.eq  61f                            // nothing moved
+    b.eq  63f                            // nothing moved
     bl    nsutf
     cbz   x0, 61f
     mov   x26, x0
@@ -376,6 +378,15 @@ FN indent, 48
 61: mov   x0, x23
     bl    _free
 7:  mov   w0, #1
+    RETN
+63: mov   x0, x23
+    bl    _free
+    ldp   x9, x10, [sp, #16]             // Tab on selected blanks of one line is a tab
+    ldr   x10, [sp, #32]
+    orr   x9, x9, x10
+    cmp   x9, #0
+    ccmp  w27, #0, #4, eq
+    cset  w0, eq
     RETN
 8:  mov   w0, #0
     RETN
@@ -427,10 +438,18 @@ lineend:
 1:  mov   x0, x2
     ret
 
-FN l_delete, 16                          // deleteLine: all selected lines
+FN l_delete, 16                          // deleteLine: all selected lines. The caret keeps its column in the line that comes in their place
     mov   x0, sp
     bl    region
     cbz   w0, 8f
+    mov   x19, x1
+    mov   x20, x2
+    ldr   x0, [x28, #G_TEXT]
+    bl    app_b2u
+    ldr   x9, [sp]
+    sub   x21, x9, x0                    // the column
+    mov   x1, x19
+    mov   x2, x20
     ldr   x9, [x28, #G_LEN]
     cmp   x2, x9
     b.hs  1f
@@ -444,6 +463,39 @@ FN l_delete, 16                          // deleteLine: all selected lines
     mov   x1, x2
     ns    x2, ""
     bl    change
+    mov   x22, x0
+    bl    app_sync
+    ldr   x19, [x28, #G_TEXT]
+    mov   x0, x19
+    ldr   x1, [x28, #G_LEN]
+    mov   x2, x22
+    bl    app_u2b
+    mov   x2, x0
+    mov   x0, x19
+    ldr   x1, [x28, #G_LEN]
+    bl    lineends
+    mov   x20, x0
+    sub   x1, x1, x0
+    add   x0, x19, x0
+    bl    app_b2u
+    cmp   x21, x0
+    csel  x21, x21, x0, lo
+    mov   x0, x19
+    mov   x1, x20
+    bl    app_b2u
+    add   x20, x0, x21
+    cbz   x21, 3f
+    ldr   x0, [x28, #G_ST]               // not into the middle of a character
+    msg   "string"
+    mov   x19, x0
+    msg   "length"
+    cmp   x20, x0
+    b.hs  3f
+    mov   x0, x19
+    mov   x2, x20
+    msg   "rangeOfComposedCharacterSequenceAtIndex:"
+    mov   x20, x0
+3:  mov   x0, x20
     mov   x1, #0
     bl    choose
     RETN
@@ -452,7 +504,14 @@ FN l_delete, 16                          // deleteLine: all selected lines
 
 // l_line(x0 number from 1): caret to the start of that line, or of the last one
 FN l_line
+    mov   x1, #1
+    bl    l_place
+    RETN
+
+// l_place(x0 line, x1 column in characters): no farther than the end of that line
+FN l_place
     mov   x19, x0
+    mov   x20, x1
     bl    app_sync
     ldr   x0, [x28, #G_TEXT]
     ldr   x9, [x28, #G_LEN]
@@ -468,14 +527,125 @@ FN l_line
     b.ne  2b
     mov   x1, x10
     b     1b
-3:  bl    app_b2u
+3:  subs  x20, x20, #1
+    b.ls  5f
+    cmp   x1, x9
+    b.hs  5f
+    ldrb  w11, [x0, x1]
+    cmp   w11, #10
+    b.eq  5f
+4:  add   x1, x1, #1                     // the rest of a character of more bytes
+    ldrb  w11, [x0, x1]
+    and   w11, w11, #0xc0
+    cmp   w11, #0x80
+    b.eq  4b
+    b     3b
+5:  bl    app_b2u
     mov   x19, x0
-    mov   x1, #0
-    bl    choose
+    bl    r_note
     ldr   x0, [x28, #G_TV]
-    mov   x2, x19
-    mov   x3, #0
-    msg   "scrollRangeToVisible:"
+    msg   "breakUndoCoalescing"
+    mov   x0, x19
+    mov   x1, #0
+    bl    app_show
+    RETN
+
+// where(x0 C string, x1 line of the caret) -> x0 line, x1 column, both from 1; line 0 = not readable.
+// 12   12:5   +3 and -3 from the line of the caret, which can have a column too. Leaf.
+.set WHERE_MOST, 1 << 40
+where:
+    mov   x8, x0
+    mov   x15, #WHERE_MOST
+    mov   w14, #0                        // the sign
+1:  ldrb  w9, [x8], #1
+    cmp   w9, #' '
+    b.eq  1b
+    cmp   w9, #'+'
+    mov   w10, #'-'
+    ccmp  w9, w10, #4, ne
+    b.ne  2f
+    mov   w14, w9
+    ldrb  w9, [x8], #1
+2:  mov   x0, #0
+    mov   x11, #10
+    sub   w10, w9, #'0'
+    cmp   w10, #9
+    b.hi  8f
+3:  madd  x0, x0, x11, x10
+    cmp   x0, x15
+    csel  x0, x0, x15, lo
+    ldrb  w9, [x8], #1
+    sub   w10, w9, #'0'
+    cmp   w10, #9
+    b.ls  3b
+    cbz   w14, 5f
+    cmp   w14, #'+'
+    b.eq  4f
+    subs  x0, x1, x0                     // in front of the text: its first line
+    csinc x0, x0, xzr, gt
+    b     5f
+4:  add   x0, x1, x0
+5:  cbz   x0, 8f
+    mov   x1, #1
+    cmp   w9, #':'
+    b.ne  7f
+    ldrb  w9, [x8], #1
+    mov   x1, #0
+6:  sub   w10, w9, #'0'
+    cmp   w10, #9
+    b.hi  61f
+    madd  x1, x1, x11, x10
+    cmp   x1, x15
+    csel  x1, x1, x15, lo
+    ldrb  w9, [x8], #1
+    b     6b
+61: cmp   x1, #0                         // 12: and 12:0 are the start of the line
+    csinc x1, x1, xzr, ne
+7:  cbz   w9, 9f
+    cmp   w9, #' '
+    b.ne  8f
+    ldrb  w9, [x8], #1
+    b     7b
+8:  mov   x0, #0
+9:  ret
+
+// l_now() -> x0 line of the caret, x1 lines of the text
+FN l_now
+    bl    app_sync
+    bl    caret
+    mov   x1, x0
+    ldr   x0, [x28, #G_TEXT]
+    bl    newlines
+    mov   x19, x0
+    ldr   x0, [x28, #G_TEXT]
+    ldr   x1, [x28, #G_LEN]
+    bl    newlines
+    add   x1, x0, #1
+    add   x0, x19, #1
+    RETN
+
+// l_to(x0 C string): go to the line and column that it names -> w0 0 if it names none
+FN l_to
+    mov   x19, x0
+    bl    l_now
+    mov   x1, x0
+    mov   x0, x19
+    bl    where
+    cbz   x0, 9f
+    bl    l_place
+    mov   w0, #1
+9:  RETN
+
+// l_hint() -> x0 NSString, what the panel of Go to Line says
+FN l_hint, 192
+    bl    l_now
+    stp   x0, x1, [sp]
+    add   x0, sp, #32
+    mov   x1, #160
+    cstr  x2, "The caret is in line %llu of %llu.\n12:5 is line 12, column 5. +5 and -5 count from the caret."
+    bl    _snprintf
+    add   x0, sp, #32
+    bl    nsc
     RETN
 
 FN l_goto                                // goToLine:
@@ -486,6 +656,10 @@ FN l_goto                                // goToLine:
     mov   x19, x0
     ns    x2, "Go to Line"
     msg   "setMessageText:"
+    bl    l_hint
+    mov   x2, x0
+    mov   x0, x19
+    msg   "setInformativeText:"
     mov   x0, x19
     ns    x2, "Go"
     msg   "addButtonWithTitle:"
@@ -497,7 +671,7 @@ FN l_goto                                // goToLine:
     rect  0, 0, 200, 24
     msg   "initWithFrame:"
     mov   x20, x0
-    ns    x2, "Line number"
+    ns    x2, "Line, or line:column"
     msg   "setPlaceholderString:"
     mov   x0, x19
     mov   x2, x20
@@ -510,7 +684,7 @@ FN l_goto                                // goToLine:
     msg   "runModal"
     mov   x21, x0
     mov   x0, x20
-    msg   "integerValue"
+    msg   "stringValue"                  // autoreleased: it outlives the field
     mov   x22, x0
     mov   x0, x20
     bl    _objc_release
@@ -518,10 +692,11 @@ FN l_goto                                // goToLine:
     bl    _objc_release
     cmp   x21, #1000                     // the first button
     b.ne  9f
-    cmp   x22, #0
-    b.le  8f
     mov   x0, x22
-    bl    l_line
+    msg   "UTF8String"
+    cbz   x0, 8f
+    bl    l_to
+    cbz   w0, 8f
 9:  RETN
 8:  BEEP
     RETN

@@ -41,6 +41,7 @@ Tests need node; the oracle packages are in `../oracle/node_modules`.
 | `view.s`, `view_defs.inc` | reader views; `view_selftest.s` is its own check |
 | `tree.s` | the reader view that shows the tree: drawing, keys, mouse, find, copy |
 | `qol.s` | small comforts of the window: list continuation, new lines with a margin, links, text size, reload, recent files (`../QOL.md`) |
+| `replace.s` | Replace and Replace All, Go Back, the reading place in a window of another width |
 | `lines.s` | commands on whole lines: Tab, Delete, Duplicate, Move and Join Lines, Go to Line, Code Block, Horizontal Line, headings |
 | `links.s` | Cmd+click: the box of a to-do; a link, which one it is and where it may go |
 | `app.s`, `app_defs.inc` | window; `app_selftest.s` is its own check |

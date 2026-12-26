@@ -589,6 +589,20 @@ FN opened                                // (x0 C string or 0) -> w0 1 if exactl
     bl    is
     RETN
 
+FN may                                   // (x0 selector) -> w0 1 if a menu item with it is on
+    mov   x19, x0
+    cls   x0, NSMenuItem
+    bl    _objc_opt_new
+    bl    _objc_autorelease
+    mov   x20, x0
+    mov   x2, x19
+    msg   "setAction:"
+    ldr   x0, [x28, #G_CTL]
+    mov   x2, x20
+    msg   "validateMenuItem:"
+    and   w0, w0, #1
+    RETN
+
 FN t_page
     bl    listen_
     bl    mkevil
@@ -697,6 +711,64 @@ FN t_page
     cstr  x1, "y"
     bl    is
     CHECK "#fragment jumps"
+    JS    "innerWidth"
+    msg   "intValue"
+    mov   w19, w0
+    ldr   w9, [x28, #G_READER]           // view_show alone does not say so
+    str   w9, [sp, #-16]!
+    mov   w9, #1
+    str   w9, [x28, #G_READER]
+    selr  x0, "textBigger:"
+    bl    may
+    CHECK "Bigger Text can be chosen for a page"
+    mov   w20, #5
+1:  ldr   x0, [x28, #G_CTL]
+    msg   "textBigger:"
+    subs  w20, w20, #1
+    b.ne  1b
+    mov   x0, #10
+    bl    spin
+    VAR   x0, _view_main
+    msg   "pageZoom"
+    fmov  d1, #1.5
+    fcmp  d0, d1
+    cset  w20, eq
+    JS    "innerWidth"
+    msg   "intValue"
+    add   w0, w0, w0, lsr #1
+    sub   w0, w0, w19
+    add   w0, w0, #3
+    cmp   w0, #6
+    csel  w0, w20, wzr, ls
+    CHECK "five steps make a page 1.5 times as big"
+    JS    "scrollY > 2500 ? 'y' : 'n'"
+    cstr  x1, "y"
+    bl    is
+    CHECK "and it stays at its place"
+    ldr   w9, [x28, #G_PT]
+    cmp   w9, #PT_BODY
+    cset  w0, eq
+    CHECK "the source text keeps its size"
+    ldr   w9, [sp], #16
+    str   w9, [x28, #G_READER]
+    mov   w20, #40
+1:  mov   x0, #-1
+    bl    view_zoom
+    subs  w20, w20, #1
+    b.ne  1b
+    cmn   w0, #1
+    cset  w20, eq
+    VAR   x0, _view_main
+    msg   "pageZoom"
+    fmov  d1, #0.5
+    fcmp  d0, d1
+    csel  w0, w20, wzr, eq
+    CHECK "half its size is the least"
+    mov   x0, #0
+    bl    view_zoom
+    cmp   w0, #10
+    cset  w0, eq
+    CHECK "and Normal Text Size sets it back"
     JS    "document.getElementById('m').click()"
     cstr  x0, "mailto:a@b.c"
     bl    opened
@@ -722,13 +794,32 @@ FN t_page
     bl    needle
     mov   w0, #1
     bl    view_next
-    mov   x0, #20
+    mov   x0, #75
     bl    spin
     VAR   x0, _view_count
     msg   "stringValue"
     cstr  x1, "Not found"
     bl    is
     CHECK "find in the page says no"
+    mov   x0, #15
+    bl    view_zoomed
+    bl    view_hide
+    bl    view_show
+    VAR   x0, _view_main
+    msg   "pageZoom"
+    fmov  d1, #1.5
+    fcmp  d0, d1
+    cset  w20, eq
+    mov   x0, #99
+    bl    view_zoomed
+    bl    view_hide
+    bl    view_show
+    VAR   x0, _view_main
+    msg   "pageZoom"
+    fmov  d1, #1.0
+    fcmp  d0, d1
+    csel  w0, w20, wzr, eq
+    CHECK "a new page has the remembered size, and its own if that is no size"
     mov   w0, #20
     cstr  x1, "20 rounds of a page"
     bl    churn
@@ -1052,6 +1143,11 @@ FN t_grid, 32
     cmp   x0, #4
     cset  w0, eq
     CHECK "rows without the heading"
+    mov   x0, #1
+    bl    view_zoom
+    cmn   w0, #1
+    cset  w0, eq
+    CHECK "a table has no zoom"
     VAR   x0, _view_main
     msg   "numberOfColumns"
     cmp   x0, #5
@@ -1080,9 +1176,21 @@ FN t_grid, 32
     mov   x0, #0
     mov   x1, #4
     bl    copyrows
-    cstr  x0, "1\tAnna\ta \"b\" c\n-2.5e3\tBob\n\n4\t\303\211mile\tx,y\textra"
+    cstr  x0, "id\tname\tnote\n1\tAnna\ta \"b\" c\n-2.5e3\tBob\n\n4\t\303\211mile\tx,y\textra"
     bl    boardis
-    CHECK "Cmd+C copies rows with tabs"
+    CHECK "Cmd+C on all rows copies them with tabs, and the titles"
+    mov   x0, #1
+    mov   x1, #3
+    bl    copyrows
+    cstr  x0, "-2.5e3\tBob\n\n4\t\303\211mile\tx,y\textra"
+    bl    boardis
+    CHECK "some rows go without the titles"
+    mov   x0, #0
+    mov   x1, #1
+    bl    copyrows
+    cstr  x0, "1\tAnna\ta \"b\" c"
+    bl    boardis
+    CHECK "the first row too"
     bl    view_find
     ldr   x0, [x28, #G_WIN]
     msg   "firstResponder"
@@ -1152,7 +1260,7 @@ FN t_grid, 32
     mov   x0, #0
     mov   x1, #2
     bl    copyrows
-    cstr  x0, "1\tAnna\n2\tid"
+    cstr  x0, "i,d\tname\n1\tAnna\n2\tid"
     bl    boardis
     CHECK "copy after a BOM"
     TEXT  FT_CSV, "\357\273\277"
@@ -1228,8 +1336,8 @@ FN t_grid, 32
     ext   x2, _NSPasteboardTypeString
     msg   "stringForType:"
     msg   "length"
-    movz  x9, #71*999999 & 0xffff        // a row is 73 bytes, 2 of them quotes
-    movk  x9, #71*999999 >> 16, lsl #16
+    movz  x9, #71*1000000 & 0xffff       // a row is 73 bytes, 2 of them quotes; the titles are one too
+    movk  x9, #71*1000000 >> 16, lsl #16
     sub   x9, x9, #1
     str   x0, [sp]
     cmp   x0, x9
@@ -1879,6 +1987,10 @@ FN t_tree, 32
     bl    open_
     bl    treemode
     CHECK "tree: html when it is wanted"
+    selr  x0, "textBigger:"
+    bl    may
+    eor   w0, w0, #1
+    CHECK "tree: no text size in the menu"
     JUMP  1, 1
     ROW   9, "<h2>Two</h2>"
     CHECK "tree: html heading"

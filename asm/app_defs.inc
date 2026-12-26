@@ -188,6 +188,18 @@ Ldb\@: .double \v
     V G_BOARD               // self-test: its own clipboard, else 0
     V G_STORE               // self-test: a dictionary for the places of files, else 0
     V G_LOCKED, 4           // the file has no write rights: a save will refuse
+    V G_PINCHPT, 4          // text size at the start of a pinch, 0 = none is going on
+    V G_PINCH               // double: how far it went
+    V G_BACK                // where the caret was before the last jump + 1, 0 = no jump yet
+    V G_LANDED              // where that jump put it
+    V G_RBAR                // the Replace row under the find bar
+    V G_RFIELD
+    V G_PLACE, 32           // the place on screen before the window gets another width, see q_keep
+    V G_PLACED, 4           // it holds one
+    V G_REPON, 4            // the Replace row is open
+    V G_EDITAT              // behind the last edit + 1, 0 = none in this document
+    V G_EDITWAY, 4          // G_BACK is the other end of a way back to the last edit: the next edit starts anew
+    V G_WRAPPED, 4          // Find went over the end of the text to the match at this unit + 1, else 0
     V G_SIZE, 0
 
 // style byte of markdown (all other kinds: the class X_*): bits 0-1 size (0 body, 1-3 headings), 2 mono, 3 bold, 4 italic, 5-7 role

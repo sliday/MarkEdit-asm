@@ -51,6 +51,8 @@
     W W_BUSY, 4             // rules are being compiled
     W W_FIRST, 4            // our own load is on its way
     W W_LOADED, 4
+    W W_ZOOM, 4             // the page in tenths of its own size, 0 = not set: as it is
+    W W_PAD4, 4
     W W_ERR, 160
     W W_SIZE, 0
 

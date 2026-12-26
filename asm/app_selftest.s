@@ -1167,6 +1167,11 @@ FN clicked, 16                           // (x0 unit) Cmd+click in the middle of
 FN links
     bl    fresh
     bl    round6
+    bl    round7
+    bl    round8
+    bl    round9
+    bl    round10
+    bl    round11
     GOTO  "a [w **b**](http://a.b/c \"t\") d", 6, "http://a.b/c", "Cmd+click on the words of a link"
     GOTO  "a [w **b**](http://a.b/c \"t\") d", 14, "http://a.b/c", "on its address"
     GOTO  "a [w](http://a.b) d", 0, "", "beside it: no link"
@@ -1359,8 +1364,8 @@ FN lines
     PASTE "https://x.io", "a **b** c", 2, 5, 1, "a [**b**](https://x.io) c", 23, "bold words with their marks can be a link"
     ACT "insertLink:", "x]y", 0, 3, "[x\\]y]()", 7, 0, "Link: a bracket in the words"
     ACT "insertLink:", "https://x.io/a(b", 0, 16, "[](<https://x.io/a(b>)", 1, 0, "Link: a parenthesis in the address"
-    ACT "insertLink:", "[foo](http://a.b)", 1, 3, "[foo](http://a.b)", 1, 3, "Link in a link does nothing"
-    ACT "insertLink:", "[foo](http://a.b)", 6, 10, "[foo](http://a.b)", 6, 10, "Link on the address of a link does nothing"
+    ACT "insertLink:", "[foo](http://a.b)", 1, 3, "[foo](http://a.b)", 6, 10, "Link in a link selects its address"
+    ACT "insertLink:", "[foo](http://a.b)", 6, 10, "[foo](http://a.b)", 6, 10, "and leaves it selected"
     // a pasted mark
     BYTES x0, x1, "a word b"
     bl    load
@@ -1385,7 +1390,7 @@ FN lines
     csel  w0, w0, wzr, eq
     CHECK "a pasted * replaces the words"
     // Delete Line
-    ACT "deleteLine:", "a\nbb\nc", 3, 0, "a\nc", 2, 0, "Delete Line"
+    ACT "deleteLine:", "a\nbb\nc", 3, 0, "a\nc", 3, 0, "Delete Line"
     ACT "deleteLine:", "a\nbb\nc", 0, 3, "c", 0, 0, "Delete Line on a selection over two"
     ACT "deleteLine:", "a\nbb", 3, 0, "a", 1, 0, "Delete Line on the last one"
     ACT "deleteLine:", "", 0, 0, "", 0, 0, "Delete Line in an empty text"
@@ -2683,6 +2688,1508 @@ FN chord
     csel  w20, w20, wzr, eq
 .endm
 
+.macro WRAPS kind, from, at, sel, want, now, len, name // the same on a selection
+    BYTES x0, x1, "\from"
+    bl    load
+    bl    app_flush
+    mov   x0, #\at
+    mov   x1, #\sel
+    bl    select
+    mov   w0, #\kind
+    bl    app_format
+    bl    turn
+    BYTES x0, x1, "\want"
+    bl    text_is
+    mov   w20, w0
+    mov   x0, #\now
+    mov   x1, #\len
+    bl    at
+    and   w0, w0, w20
+    CHECK "\name"
+.endm
+.zerofill __DATA,__bss,f_mag,8,3
+.zerofill __DATA,__bss,f_phase,8,3
+f_getmag:
+    LA    x9, f_mag
+    ldr   d0, [x9]
+    ret
+f_getphase:
+    LA    x9, f_phase
+    ldr   x0, [x9]
+    ret
+// pinched(x0 event, x1 phase, d0 magnification) through the real method -> w0 points
+FN pinched
+    LA    x9, f_mag
+    str   d0, [x9]
+    LA    x9, f_phase
+    str   x1, [x9]
+    mov   x2, x0
+    ldr   x0, [x28, #G_TV]
+    msg   "magnifyWithEvent:"
+    ldr   w0, [x28, #G_PT]
+    RETN
+.macro PINCH phase, mag, want
+    mov   x0, x19
+    mov   x1, #\phase
+    dbl   d0, \mag
+    bl    pinched
+    cmp   w0, #\want
+    csel  w20, w20, wzr, eq
+.endm
+// fileurl(x0 C string) -> x0 file NSURL
+FN fileurl
+    bl    nsc
+    mov   x2, x0
+    cls   x0, NSURL
+    msg   "fileURLWithPath:"
+    RETN
+.macro TITLED n, want
+    mov   x0, x19
+    mov   x2, #\n
+    msg   "itemAtIndex:"
+    msg   "title"
+    ns    x2, "\want"
+    msg   "isEqualToString:"
+    and   w0, w0, #1
+    and   w20, w20, w0
+.endm
+
+FN round7, 64
+    WRAPS F_BOLD, "one two three", 4, 4, "one **two** three", 6, 3, "Bold: a blank at the end of the selection stays outside"
+    WRAPS F_ITALIC, "one\t two\n\nthree", 3, 7, "one\t *two*\n\nthree", 6, 3, "Italic: blanks and line ends at both ends"
+    WRAPS F_BOLD, "- foo\n- b", 0, 6, "- **foo**\n- b", 4, 3, "Bold on a whole item: the marker stays outside"
+    WRAPS F_BOLD, "- **foo**\n- b", 0, 10, "- foo\n- b", 2, 3, "and off again"
+    WRAPS F_ITALIC, "a _foo_ b", 2, 5, "a foo b", 2, 3, "Italic off with the marks selected"
+    WRAPS F_CODE, "a `foo` b", 1, 7, "a foo b", 2, 3, "Inline Code too"
+    WRAPS F_STRIKE, "a ~~foo~~ b", 2, 7, "a foo b", 2, 3, "Strikethrough too"
+    WRAPS F_ITALIC, "a **foo** b", 2, 7, "a ***foo*** b", 3, 7, "Italic on bold words with their marks"
+    WRAPS F_BOLD, "*a* b *c*", 0, 9, "***a* b *c***", 2, 9, "Bold on two italic words"
+    WRAPS F_ITALIC, "*a* b *c*", 0, 9, "**a* b *c**", 1, 9, "Italic there: not one pair, as before"
+    WRAPS F_BOLD, "**a *b* c**", 0, 11, "a *b* c", 0, 7, "Bold off round an italic word"
+    WRAPS F_BOLD, "**a\nb**\n", 0, 8, "a\nb\n", 0, 3, "Bold off over two lines"
+    WRAPS F_BOLD, "* item", 0, 1, "***** item", 2, 1, "a marker alone, at the start of the text"
+    WRAPS F_STRIKE, "~5 km", 0, 1, "~~~~~5 km", 2, 1, "a sign alone"
+    WRAPS F_ITALIC, "5 * 3 * 2", 2, 5, "5 ** 3 ** 2", 3, 5, "signs of a sum are no marks"
+    WRAPS F_ITALIC, "\\*foo\\* x", 1, 6, "\\**foo\\** x", 2, 6, "escaped marks are none"
+    WRAPS F_ITALIC, "`x*y*`", 2, 3, "`x**y**`", 3, 3, "nor are those in code"
+    WRAPS F_CODE, "``a``", 0, 5, "```a```", 1, 5, "longer marks of code stay"
+    WRAPS F_STRIKE, "> 1. [ ] foo\n", 0, 13, "> 1. [ ] ~~foo~~\n", 11, 3, "quote, number and box too"
+    WRAPS F_ITALIC, "> foo\n", 0, 6, "> *foo*\n", 3, 3, "a quote"
+    WRAPS F_BOLD, "## foo\n", 0, 7, "## **foo**\n", 5, 3, "the marks of a heading"
+    WRAPS F_BOLD, "#tag x\n", 0, 7, "**#tag x**\n", 2, 6, "a # with no blank is a word"
+    WRAPS F_BOLD, "x\n1986. a\n", 2, 8, "x\n**1986. a**\n", 4, 7, "a year is no marker"
+    WRAPS F_BOLD, "- foo bar", 6, 3, "- foo **bar**", 8, 3, "words further on in an item"
+    WRAPS F_BOLD, "a\nb\n", 0, 4, "**a\nb**\n", 2, 3, "two lines of a paragraph"
+    WRAPS F_BOLD, "a   b", 1, 3, "a**   **b", 3, 3, "nothing but blanks: as before"
+    WRAPS F_H1, "foo \n", 0, 4, "# foo \n", 2, 4, "a heading takes the line as it is"
+
+    ACT "insertLink:", "a [foo](http://a.b) c", 4, 0, "a [foo](http://a.b) c", 8, 10, "Cmd+K in a link selects its address"
+    ACT "insertLink:", "[foo](<a b.md> \"t\")", 2, 0, "[foo](<a b.md> \"t\")", 7, 6, "without the < > and the title"
+    ACT "insertLink:", "[foo]()", 2, 0, "[foo]()", 6, 0, "no address yet: the caret goes to its place"
+    ACT "insertLink:", "[f](a) [foo](b)", 9, 0, "[f](a) [foo](b)", 13, 1, "the second link of a line"
+    ACT "insertLink:", "[foo][b]\n\n[b]: http://a.b", 2, 0, "[foo][b]\n\n[b]: http://a.b", 2, 0, "an address in another line: no change"
+    ACT "insertLink:", "[foo][b]\n\n[b]: http://a.b", 17, 0, "[foo][b]\n\n[b]: http://a.b", 15, 10, "there it is selected"
+    ACT "insertLink:", "[b]: http://a.b", 5, 10, "[b]: http://a.b", 5, 10, "and stays so"
+    ACT "insertLink:", "[b]: http://a.b", 1, 0, "[b]: http://a.b", 1, 0, "its label gets no link"
+    ACT "insertLink:", "[see http://a.b now]", 9, 0, "[see http://a.b now]", 5, 10, "an address in plain brackets"
+    ACT "insertLink:", "- [x y] foo", 5, 0, "- [x []()y] foo", 6, 0, "plain brackets are no link"
+    ACT "insertLink:", "see http://a.b now", 11, 3, "see http://a.b now", 4, 10, "a part of an address"
+    ACT "insertLink:", "see http://a.b now", 8, 0, "see http://a.b now", 4, 10, "in a bare address: all of it"
+    ACT "insertImage:", "![i](p.png)", 3, 0, "![i](p.png)", 5, 5, "in an image"
+    ACT "insertLink:", "\303\251[\303\251](\303\251.md)", 2, 0, "\303\251[\303\251](\303\251.md)", 5, 4, "with accents"
+    ACT "insertLink:", "[foo](a)", 8, 0, "[foo](a)[]()", 9, 0, "behind a link: a new one"
+    ACT "insertLink:", "[foo](a)", 0, 0, "[]()[foo](a)", 1, 0, "in front of a link too"
+
+    cls   x0, NSObject                   // an event that says what we want
+    cstr  x1, "FakePinch"
+    mov   x2, #0
+    bl    _objc_allocateClassPair
+    mov   x19, x0
+    selr  x1, "magnification"
+    LA    x2, f_getmag
+    cstr  x3, "d@:"
+    bl    _class_addMethod
+    mov   x0, x19
+    selr  x1, "phase"
+    LA    x2, f_getphase
+    cstr  x3, "Q@:"
+    bl    _class_addMethod
+    mov   x0, x19
+    bl    _objc_registerClassPair
+    mov   x0, x19
+    bl    _objc_opt_new
+    mov   x19, x0
+    BYTES x0, x1, "# a\n\nb\n"
+    bl    load
+    bl    app_flush
+    mov   w20, #1
+    PINCH 1, 0.0, 15
+    PINCH 4, 0.03, 15
+    PINCH 4, 0.17, 18
+    PINCH 4, -0.1, 17
+    PINCH 8, 0.0, 17
+    IS    G_PINCHPT, 0
+    PINCH 1, -0.95, 10
+    PINCH 16, 0.0, 10
+    PINCH 1, 9.0, 32
+    PINCH 8, 0.0, 32
+    mov   w0, #PT_BODY
+    bl    q_zoom
+    mov   w0, w20
+    CHECK "a pinch changes the text size in steps, between 10 and 32"
+
+    OPEN  "hosts", "x"                   // Open Recent
+    LA    x9, T_
+    ldr   x0, [x9, #T_K]
+    bl    fileurl
+    mov   x21, x0
+    str   x0, [sp]
+    cstr  x0, "/nowhere/gone.md"
+    bl    fileurl
+    str   x0, [sp, #8]
+    cstr  x0, "/etc/hosts"
+    bl    fileurl
+    str   x0, [sp, #16]
+    cstr  x0, "/etc/shells"
+    bl    fileurl
+    str   x0, [sp, #24]
+    cls   x0, NSArray
+    mov   x2, sp
+    mov   x3, #4
+    msg   "arrayWithObjects:count:"
+    mov   x22, x0
+    cls   x0, NSMenu
+    bl    _objc_opt_new
+    mov   x19, x0
+    mov   x1, x22
+    bl    q_fill
+    mov   x0, x19
+    msg   "numberOfItems"
+    cmp   x0, #5
+    cset  w20, eq
+    cbz   w20, 1f
+    TITLED 1, "hosts (etc)"
+    TITLED 2, "shells"
+    TITLED 4, "Clear Menu"
+    mov   x0, x19
+    mov   x2, #0
+    msg   "itemAtIndex:"
+    msg   "representedObject"
+    cmp   x0, x21
+    csel  w20, w20, wzr, eq
+1:  mov   w0, w20
+    CHECK "Open Recent: the folder with a name that is there twice, no file that is gone"
+    cls   x0, NSArray
+    add   x2, sp, #8
+    mov   x3, #1
+    msg   "arrayWithObjects:count:"
+    mov   x1, x0
+    mov   x0, x19
+    bl    q_fill
+    mov   x0, x19
+    msg   "numberOfItems"
+    cmp   x0, #1
+    cset  w0, eq
+    CHECK "all gone: only Clear Menu is left"
+
+    OPEN  "s.md", "abc"                  // the file that is open already
+    mov   x0, #3
+    mov   x1, #0
+    bl    select
+    cstr  x0, "d"
+    bl    type
+    mov   w20, #1
+    mov   w9, #1                         // Cancel
+    str   w9, [x28, #G_ANSWER]
+    LA    x9, T_
+    ldr   x0, [x9, #T_K]
+    bl    nsc
+    mov   x3, x0
+    ldr   x0, [x28, #G_CTL]
+    ldr   x2, [x28, #G_APP]
+    msg   "application:openFile:"
+    IS    G_ASKED, 0
+    TEXT_IS "abcd"
+    UNDO  "undo"
+    TEXT_IS "abc"
+    UNDO  "redo"
+    mov   w0, w20
+    CHECK "the open file is opened again: no question, edits and undo stay"
+    cstr  x0, "/etc/hosts"
+    bl    app_open
+    IS    G_ASKED, 1
+    TEXT_IS "abcd"
+    bl    q_asks
+    mov   x19, x0
+    cstr  x0, "changes you made to \342\200\234s.md\342\200\235?"
+    bl    nsc
+    mov   x2, x0
+    mov   x0, x19
+    msg   "hasSuffix:"
+    and   w0, w0, w20
+    CHECK "another file: the question names this one, Cancel keeps it"
+    str   wzr, [x28, #G_ANSWER]
+    mov   w20, #1
+    bl    app_save
+    LA    x9, T_
+    ldr   x0, [x9, #T_K]
+    BYTES x1, x2, "newer text"
+    mov   w3, #0644
+    bl    put
+    LA    x9, T_
+    ldr   x0, [x9, #T_K]
+    bl    app_open
+    TEXT_IS "newer text"
+    cstr  x0, "s2.md"
+    bl    path
+    mov   x21, x0
+    bl    _unlink
+    LA    x9, T_
+    ldr   x0, [x9, #T_K]
+    mov   x1, x21
+    bl    _link
+    mov   x0, x21
+    bl    app_open
+    ldr   x0, [x28, #G_PATH]
+    mov   x1, x21
+    bl    _strcmp
+    cmp   w0, #0
+    csel  w0, w20, wzr, eq
+    CHECK "a newer text on the disk is read, a second name of the file is another document"
+    ldr   x0, [x28, #G_CTL]
+    msg   "newDocument:"
+    bl    q_asks
+    ns    x2, "changes you made?"
+    msg   "hasSuffix:"
+    and   w0, w0, #1
+    CHECK "a new document has no name to ask with"
+    RETN
+
+// field(x0 field, x1 C string): the user typed that there. The delegate hears of it.
+FN field
+    mov   x19, x0
+    mov   x0, x1
+    bl    nsc
+    mov   x2, x0
+    mov   x0, x19
+    msg   "setStringValue:"
+    cls   x0, NSNotification
+    ns    x2, "NSControlTextDidChangeNotification"
+    mov   x3, x19
+    msg   "notificationWithName:object:"
+    mov   x2, x0
+    ldr   x0, [x28, #G_CTL]
+    msg   "controlTextDidChange:"
+    RETN
+// press(x0 field, x1 selector) -> w0 1 if the bar took that key
+FN press
+    mov   x2, x0
+    mov   x4, x1
+    mov   x3, #0
+    ldr   x0, [x28, #G_CTL]
+    msg   "control:textView:doCommandBySelector:"
+    and   w0, w0, #1
+    RETN
+.macro FIELD which, text
+    ldr   x0, [x28, #\which]
+    cstr  x1, "\text"
+    bl    field
+.endm
+.macro DO action                         // through the controller, as a menu does
+    ldr   x0, [x28, #G_CTL]
+    mov   x2, #0
+    msg   "\action"
+    bl    turn
+.endm
+.macro AT_ reg, len                      // the same with a register
+    mov   x0, \reg
+    mov   x1, #\len
+    bl    at
+    and   w20, w20, w0
+.endm
+.macro AT from, len                      // w20 &= the selection
+    mov   x0, #\from
+    mov   x1, #\len
+    bl    at
+    and   w20, w20, w0
+.endm
+.macro SAYS text                         // w20 &= the count label
+    ldr   x0, [x28, #G_FCOUNT]
+    msg   "stringValue"
+    ns    x2, "\text"
+    msg   "isEqualToString:"
+    and   w0, w0, #1
+    and   w20, w20, w0
+.endm
+.macro START text, from, len             // a new text, the bar closed
+    BYTES x0, x1, "\text"
+    bl    load
+    bl    app_flush
+    mov   x0, #\from
+    mov   x1, #\len
+    bl    select
+    mov   w20, #1
+.endm
+.macro ALL from, find, with, want, says, name
+    START "\from", 0, 0
+    DO    "replaceShow:"
+    FIELD G_FFIELD, "\find"
+    FIELD G_RFIELD, "\with"
+    DO    "replaceAll:"
+    TEXT_IS "\want"
+    SAYS  "\says"
+    bl    app_refresh                    // the styles belong to the new text
+    ldr   x9, [x28, #G_CURLEN]
+    str   x9, [sp]
+    ldr   x0, [x28, #G_ST]
+    msg   "length"
+    ldr   x9, [sp]
+    cmp   x0, x9
+    csel  w20, w20, wzr, eq
+    UNDO  "undo"
+    TEXT_IS "\from"
+    mov   w0, w20
+    CHECK "\name"
+.endm
+// topline() -> x0 the paragraph of longdoc on top: another width breaks its lines at other places
+FN topline, 32
+    mov   x0, sp
+    bl    q_keep
+    ldr   x0, [sp, #16]
+    mov   x9, #120
+    udiv  x0, x0, x9
+    RETN
+// long(): 400 lines that wrap, with a heading in each tenth
+.zerofill __DATA,__bss,longtext,60000,3
+FN longdoc
+    LA    x19, longtext
+    mov   x20, #0
+1:  adr   x9, 7f
+    mov   x10, #0
+2:  ldrb  w11, [x9, x10]
+    strb  w11, [x19], #1
+    add   x10, x10, #1
+    cmp   x10, #120
+    b.lo  2b
+    add   x20, x20, #1
+    cmp   x20, #400
+    b.lo  1b
+    LA    x0, longtext
+    mov   x1, #48000
+    bl    load
+    bl    app_flush
+    RETN
+7:  .ascii "Some words that go on for more than one line of the window, so that another width gives other breaks in the lines, yes.\n\n"
+    .p2align 2
+
+FN round8, 64
+    ALL   "one two one", "one", "1", "1 two 1", "2 replaced", "Replace All, one undo step"
+    ALL   "a.a.a", "a", "a.a", "a.a.a.a.a.a", "3 replaced", "new words that hold the old ones"
+    ALL   "xaxbx", "x", "", "ab", "3 replaced", "with nothing: they go away"
+    ALL   "aaaa", "aa", "b", "bb", "2 replaced", "matches side by side"
+    ALL   "\303\251 \360\237\230\200 foo \360\237\230\200\n", "\360\237\230\200", "\303\251\303\251", "\303\251 \303\251\303\251 foo \303\251\303\251\n", "2 replaced", "signs of two units"
+    ALL   "# a\n\n**b** b\n", "b", "*", "# a\n\n***** *\n", "2 replaced", "a mark is a word like others here"
+    ALL   "Foo foo", "FOO", "bar", "bar bar", "2 replaced", "big and small letters are the same, as in Find"
+    ALL   "abc", "x", "y", "abc", "No matches", "nothing found: no change"
+
+    START "one two one two one", 9, 0    // the caret in the middle of the second
+    DO    "replaceShow:"
+    ldr   x0, [x28, #G_FFIELD]
+    ns    x2, "one"
+    msg   "setStringValue:"
+    ldr   x0, [x28, #G_RFIELD]
+    ns    x2, "three"
+    msg   "setStringValue:"
+    DO    "replaceAll:"
+    TEXT_IS "three two three two three"
+    AT    15, 0
+    mov   w0, w20
+    CHECK "Replace All: a caret in a match comes behind the new word"
+    START "one two one two one", 12, 2
+    DO    "replaceAll:"
+    AT    16, 0
+    mov   w0, w20
+    CHECK "a caret in other words stays in them"
+
+    START "one two one two one", 4, 0
+    FIELD G_FFIELD, "one"
+    AT    8, 3
+    ldr   x0, [x28, #G_RFIELD]
+    selr  x1, "insertNewline:"
+    bl    press
+    and   w20, w20, w0
+    bl    turn
+    TEXT_IS "one two three two one"
+    AT    18, 3
+    DO    "replaceOne:"
+    TEXT_IS "one two three two three"
+    AT    0, 3
+    DO    "goBack:"
+    AT    4, 0
+    UNDO  "undo"
+    TEXT_IS "one two three two one"
+    UNDO  "undo"
+    TEXT_IS "one two one two one"
+    mov   w0, w20
+    CHECK "Return in the Replace field: this one, then the next; each is one undo step; Go Back leads to the start"
+    START "one two one", 5, 0
+    DO    "replaceOne:"
+    TEXT_IS "one two one"
+    AT    8, 3
+    mov   w0, w20
+    CHECK "Replace with no match selected only goes to the next"
+    START "one", 0, 0
+    FIELD G_FFIELD, "one"
+    DO    "replaceOne:"
+    TEXT_IS "three"
+    SAYS  "No matches"
+    mov   w0, w20
+    CHECK "the last match is replaced"
+    START "one two", 5, 0
+    FIELD G_RFIELD, "one"
+    AT    5, 0
+    mov   w0, w20
+    CHECK "words typed in the Replace field are not looked for"
+
+    ldr   x0, [x28, #G_SCROLL]           // the row and its room
+    msg   "frame"
+    str   d3, [sp]
+    ldr   x0, [x28, #G_FFIELD]
+    selr  x1, "insertTab:"
+    bl    press
+    and   w20, w20, w0
+    ldr   x0, [x28, #G_RFIELD]
+    msg   "currentEditor"
+    cmp   x0, #0
+    csel  w20, w20, wzr, ne
+    ldr   x0, [x28, #G_RFIELD]
+    selr  x1, "insertBacktab:"
+    bl    press
+    and   w20, w20, w0
+    ldr   x0, [x28, #G_FFIELD]
+    msg   "currentEditor"
+    cmp   x0, #0
+    csel  w20, w20, wzr, ne
+    mov   w0, w20
+    CHECK "Tab goes from field to field"
+    DO    "findShow:"
+    IS    G_REPON, 1
+    ldr   x0, [x28, #G_RFIELD]
+    selr  x1, "cancelOperation:"
+    bl    press
+    and   w20, w20, w0
+    IS    G_REPON, 0
+    IS    G_FINDON, 0
+    ldr   x0, [x28, #G_SCROLL]
+    msg   "frame"
+    ldr   d0, [sp]
+    dbl   d1, 76.0
+    fadd  d0, d0, d1
+    fcmp  d0, d3
+    csel  w20, w20, wzr, eq
+    DO    "findShow:"
+    IS    G_REPON, 0
+    ldr   x0, [x28, #G_FFIELD]
+    selr  x1, "insertTab:"
+    bl    press
+    bic   w20, w20, w0
+    ldr   x0, [x28, #G_SCROLL]
+    msg   "frame"
+    ldr   d0, [sp]
+    dbl   d1, 36.0
+    fadd  d0, d0, d1
+    fcmp  d0, d3
+    csel  w20, w20, wzr, eq
+    DO    "findDone:"
+    mov   w0, w20
+    CHECK "Escape closes both rows and the text gets their room back; Cmd+F alone has one row"
+    START "one two one", 8, 3
+    DO    "replaceShow:"
+    ldr   x0, [x28, #G_RFIELD]
+    msg   "currentEditor"
+    cmp   x0, #0
+    csel  w20, w20, wzr, ne
+    SAYS  "2 of 2"
+    ldr   x0, [x28, #G_FFIELD]
+    ns    x2, ""
+    msg   "setStringValue:"
+    ldr   x0, [x28, #G_WIN]
+    ldr   x2, [x28, #G_TV]
+    msg   "makeFirstResponder:"
+    mov   x0, #0
+    mov   x1, #0
+    bl    select
+    DO    "replaceShow:"
+    ldr   x0, [x28, #G_FFIELD]
+    msg   "currentEditor"
+    cmp   x0, #0
+    csel  w20, w20, wzr, ne
+    DO    "replaceAll:"
+    DO    "replaceOne:"
+    TEXT_IS "one two one"
+    DO    "findDone:"
+    mov   w0, w20
+    CHECK "Cmd+Option+F: selected words go to Find and the caret to Replace; with nothing to find it stays in Find"
+
+    START "# a\n\ntext\n\n# b\n\nmore\n\n# c\n", 7, 0 // the way back
+    str   xzr, [x28, #G_BACK]
+    selr  x0, "goBack:"
+    bl    enabled
+    bic   w20, w20, w0
+    mov   x0, #1
+    bl    app_jump
+    AT    11, 0
+    mov   x0, #2
+    bl    app_jump
+    selr  x0, "goBack:"
+    bl    enabled
+    and   w20, w20, w0
+    DO    "goBack:"
+    AT    7, 0
+    DO    "goBack:"
+    AT    22, 0
+    DO    "goBack:"
+    AT    7, 0
+    mov   w0, w20
+    CHECK "Go Back after two jumps: to where the caret was before them, and there again"
+    mov   w20, #1
+    mov   x0, #5
+    bl    l_line
+    AT    11, 0
+    mov   x0, #0
+    mov   x1, #0
+    bl    select
+    cstr  x0, "xyz"
+    bl    type
+    DO    "goBack:"
+    AT    10, 0
+    mov   w0, w20
+    CHECK "after Go to Line, with new text in front of the place"
+    mov   w20, #1
+    mov   x0, #1
+    bl    l_line
+    mov   x0, #7
+    mov   x1, #6
+    bl    select
+    cstr  x0, "z"
+    bl    type
+    DO    "goBack:"
+    AT    7, 0
+    mov   w0, w20
+    CHECK "the place itself was deleted: to where it was"
+    START "# a\n\ntext\n\n# b\n\nmore\n\n# c\n", 7, 0
+    str   xzr, [x28, #G_BACK]
+    mov   x0, #1
+    bl    app_jump
+    cstr  x0, "xyz"
+    bl    type
+    mov   x0, #11
+    mov   x1, #0
+    bl    select
+    mov   x0, #1
+    bl    app_jump
+    DO    "goBack:"
+    AT    11, 0
+    mov   w0, w20
+    CHECK "an edit where the jump landed: the next jump starts there"
+    OPEN  "b.md", "new"
+    ldr   x9, [x28, #G_BACK]
+    cmp   x9, #0
+    cset  w0, eq
+    CHECK "another file has no way back"
+
+    OPEN  "k.json", "{\"a\": 1}\n"       // Save As
+    mov   x0, #3
+    mov   x1, #1
+    bl    select
+    cstr  x0, "k2.md"
+    bl    path
+    bl    app_save_to
+    mov   w20, #1
+    KIND  FT_MD
+    AT    3, 1
+    mov   w0, w20
+    CHECK "Save As under another name: new kind, same caret"
+
+    rect  0, 0, 1, 1
+    dbl   d4, 220.0
+    fmov  d5, xzr
+    fmov  d6, #1.0
+    dbl   d7, 640.0
+    ldr   x0, [x28, #G_CTL]
+    mov   x2, #0
+    mov   x3, #0
+    msg   "splitView:effectiveRect:forDrawnRect:ofDividerAtIndex:"
+    dbl   d4, 216.0
+    fcmp  d0, d4
+    fmov  d4, #9.0
+    fccmp d2, d4, #0, eq
+    dbl   d4, 640.0
+    fccmp d3, d4, #0, eq
+    cset  w0, eq
+    CHECK "the divider takes the mouse 4 points beside its line"
+
+    bl    longdoc                        // another width
+    mov   x0, #200
+    bl    l_line
+    AT    23880, 0
+    ldr   x0, [x28, #G_TV]
+    msg   "visibleRect"
+    fmov  x21, d1
+    fmov  x22, d3
+    mov   x0, #23880
+    bl    liney
+    fmov  d1, x21
+    fmov  d3, x22
+    fsub  d0, d0, d1
+    fdiv  d0, d0, d3
+    fmov  d1, #0.25
+    fcmp  d0, d1
+    csel  w20, w20, wzr, gt
+    fmov  d1, #0.75
+    fcmp  d0, d1
+    csel  w0, w20, wzr, lt
+    CHECK "Go to Line puts it in the middle"
+    mov   x0, #24000
+    mov   x1, #0
+    bl    app_show
+    bl    turn
+    bl    topline
+    mov   x21, x0
+    mov   w20, #1
+    cmp   x21, #100
+    csel  w20, w20, wzr, hi
+    ldr   x0, [x28, #G_SIDE]
+    msg   "isHidden"
+    and   w22, w0, #1
+    DO    "toggleOutline:"
+    bl    topline
+    cmp   x0, x21
+    csel  w20, w20, wzr, eq
+    DO    "toggleOutline:"
+    bl    topline
+    cmp   x0, x21
+    csel  w20, w20, wzr, eq
+    ldr   x0, [x28, #G_SIDE]
+    msg   "isHidden"
+    and   w0, w0, #1
+    cmp   w0, w22
+    csel  w0, w20, wzr, eq
+    CHECK "the outline comes and goes: the same line stays on top"
+    mov   w20, #1
+    ldr   x0, [x28, #G_WIN]
+    msg   "frame"
+    stp   d0, d1, [sp]
+    stp   d2, d3, [sp, #16]
+    DO    "windowWillStartLiveResize:"
+    ldp   d0, d1, [sp]
+    ldp   d2, d3, [sp, #16]
+    dbl   d4, 260.0
+    fsub  d2, d2, d4
+    ldr   x0, [x28, #G_WIN]
+    mov   w2, #1
+    msg   "setFrame:display:"
+    mov   x0, #24500
+    mov   x1, #3
+    bl    select
+    DO    "windowDidEndLiveResize:"
+    bl    topline
+    cmp   x0, x21
+    csel  w20, w20, wzr, eq
+    AT    24500, 3
+    IS    G_PLACED, 0
+    DO    "windowWillEnterFullScreen:"
+    ldp   d0, d1, [sp]
+    ldp   d2, d3, [sp, #16]
+    ldr   x0, [x28, #G_WIN]
+    mov   w2, #1
+    msg   "setFrame:display:"
+    DO    "windowDidEnterFullScreen:"
+    bl    topline
+    cmp   x0, x21
+    csel  w0, w20, wzr, eq
+    CHECK "a window with another width: the same line stays on top"
+
+    DO    "windowWillEnterFullScreen:"   // another place while the window changes
+    mov   x0, #300
+    bl    l_line
+    bl    topline
+    mov   x22, x0
+    DO    "windowDidEnterFullScreen:"
+    bl    topline
+    cmp   x0, x22
+    cset  w20, eq
+    DO    "windowWillEnterFullScreen:"
+    OPEN  "b.md", "new"
+    IS    G_PLACED, 0
+    DO    "windowDidEnterFullScreen:"
+    AT    0, 0
+    mov   w0, w20
+    CHECK "a jump or another file while the window changes: its place counts"
+    bl    longdoc
+    mov   x0, #24000
+    mov   x1, #0
+    bl    app_show
+    bl    turn
+    ldr   x0, [x28, #G_CTL]              // Replace All, undo, redo: each has its place
+    mov   x2, #0
+    msg   "replaceShow:"
+    ldr   x0, [x28, #G_FFIELD]
+    ns    x2, "words"
+    msg   "setStringValue:"
+    ldr   x0, [x28, #G_RFIELD]
+    ns    x2, "w"
+    msg   "setStringValue:"
+    bl    topline
+    mov   x21, x0
+    mov   x9, #9
+    str   x9, [x28, #G_BACK]
+    mov   w20, #1
+    DO    "replaceAll:"
+    AT    23200, 0
+    DO    "windowWillStartLiveResize:"   // its undo sets no other place
+    DO    "windowDidEndLiveResize:"
+    UNDO  "undo"
+    AT    24000, 0
+    bl    topline
+    cmp   x0, x21
+    csel  w20, w20, wzr, eq
+    IS    G_BACK, 9
+    UNDO  "redo"
+    AT    23200, 0
+    IS    G_BACK, 7
+    UNDO  "undo"
+    AT    24000, 0
+    IS    G_BACK, 9
+    ldr   x0, [x28, #G_CURLEN]
+    mov   w9, #48000
+    cmp   x0, x9
+    csel  w20, w20, wzr, eq
+    DO    "findDone:"
+    mov   w0, w20
+    CHECK "Replace All: undo and redo go to the place of their text"
+    cls   x0, NSArray                    // two selections
+    msg   "array"
+    mov   x19, x0
+    mov   x2, #10
+    mov   x3, #4
+    cls   x0, NSValue
+    msg   "valueWithRange:"
+    mov   x2, x0
+    mov   x0, x19
+    msg   "arrayByAddingObject:"
+    mov   x19, x0
+    mov   x2, #30
+    mov   x3, #4
+    cls   x0, NSValue
+    msg   "valueWithRange:"
+    mov   x2, x0
+    mov   x0, x19
+    msg   "arrayByAddingObject:"
+    mov   x2, x0
+    ldr   x0, [x28, #G_TV]
+    msg   "setSelectedRanges:"
+    DO    "windowWillStartLiveResize:"
+    DO    "windowDidEndLiveResize:"
+    DO    "toggleOutline:"
+    DO    "toggleOutline:"
+    ldr   x0, [x28, #G_TV]
+    msg   "selectedRanges"
+    msg   "count"
+    cmp   x0, #2
+    cset  w0, eq
+    CHECK "two selections stay two"
+
+    cstr  x0, "/nowhere/gone.md"         // Reopen Last File
+    bl    fileurl
+    str   x0, [sp]
+    OPEN  "hosts", "x"
+    LA    x9, T_
+    ldr   x0, [x9, #T_K]
+    bl    fileurl
+    str   x0, [sp, #8]
+    cstr  x0, "/etc/hosts"
+    bl    fileurl
+    str   x0, [sp, #16]
+    cls   x0, NSArray
+    mov   x2, sp
+    mov   x3, #3
+    msg   "arrayWithObjects:count:"
+    mov   x19, x0
+    bl    q_pick
+    mov   w20, #1
+    cbz   x0, 5f
+    cstr  x1, "/etc/hosts"
+    bl    _strcmp
+    cmp   w0, #0
+    csel  w20, w20, wzr, eq
+    DO    "newDocument:"
+    mov   x0, x19
+    bl    q_pick
+    cbz   x0, 5f
+    LA    x9, T_
+    ldr   x1, [x9, #T_K]
+    bl    _strcmp
+    cmp   w0, #0
+    csel  w20, w20, wzr, eq
+    cls   x0, NSArray
+    msg   "array"
+    bl    q_pick
+    cmp   x0, #0
+    csel  w0, w20, wzr, eq
+    b     6f
+5:  mov   w0, #0
+6:  CHECK "Reopen Last File: the first that is there and not in the window"
+    RETN
+
+.macro GOES text, line, col               // w20 &= what Go to Line reads from that, with the caret in line 7
+    cstr  x0, "\text"
+    mov   x1, #7
+    bl    where
+    mov   x9, #\line
+    cmp   x0, x9
+    mov   x9, #\col
+    ccmp  x1, x9, #0, eq
+    csel  w20, w20, wzr, eq
+.endm
+.macro REFUSES text
+    cstr  x0, "\text"
+    mov   x1, #7
+    bl    where
+    cmp   x0, #0
+    csel  w20, w20, wzr, eq
+.endm
+.macro FMT kind, text, from, len, want, now, nowlen, name
+    START "\text", \from, \len
+    mov   w0, #\kind
+    bl    app_format
+    bl    turn
+    TEXT_IS "\want"
+    AT    \now, \nowlen
+    mov   w0, w20
+    CHECK "\name"
+.endm
+FN round9, 64
+    TYPED "*", "one two  x", 4, 5, "one *two*  x", 5, 3, "a typed mark leaves blanks at the end outside" // blanks at the ends
+    TYPED "_", "one two x", 3, 5, "one _two_ x", 5, 3, "and those in front"
+    TYPED "`", "one\ttwo\tx", 3, 5, "one\t`two`\tx", 5, 3, "and tabs, round code"
+    TYPED "(", "one two x", 4, 4, "one (two )x", 5, 4, "a bracket goes round just what is selected"
+    TYPED "*", "a   b", 1, 3, "a*   *b", 2, 3, "nothing but blanks: as before"
+    PASTE "https://a.b", "one two  x", 4, 5, 1, "one [two](https://a.b)  x", 22, "a pasted address too"
+    START "one two  x", 3, 6
+    DO    "insertLink:"
+    TEXT_IS "one [two]()  x"
+    AT    10, 0
+    UNDO  "undo"
+    TEXT_IS "one two  x"
+    mov   w0, w20
+    CHECK "Cmd+K too, one undo step"
+
+    mov   w20, #1                        // Go to Line
+    GOES  "12", 12, 1
+    GOES  " 12 ", 12, 1
+    GOES  "12:5", 12, 5
+    GOES  "12:", 12, 1
+    GOES  "12:0", 12, 1
+    GOES  "+5", 12, 1
+    GOES  "-5", 2, 1
+    GOES  "-7", 1, 1
+    GOES  "-99:3", 1, 3
+    GOES  "+0", 7, 1
+    GOES  "+2:4 ", 9, 4
+    REFUSES ""
+    REFUSES "0"
+    REFUSES ":5"
+    REFUSES "x"
+    REFUSES "12x"
+    REFUSES "12:5:1"
+    REFUSES "+"
+    REFUSES "--5"
+    mov   w0, w20
+    CHECK "Go to Line reads 12, 12:5, +5 and -5"
+    cstr  x0, "99999999999999999999999999"
+    mov   x1, #7
+    bl    where
+    cmp   x0, #1 << 20
+    cset  w0, hi
+    CHECK "a number with 26 digits is a big one"
+    START "ab\n\303\251\360\237\230\200cd\n\nlast", 0, 0
+    str   xzr, [x28, #G_BACK]
+    cstr  x0, "2:3"
+    bl    l_to
+    and   w20, w20, w0
+    AT    6, 0
+    cstr  x0, "2:99"
+    bl    l_to
+    AT    8, 0
+    cstr  x0, "3:4"
+    bl    l_to
+    AT    9, 0
+    cstr  x0, "+1:2"
+    bl    l_to
+    AT    11, 0
+    cstr  x0, "99:99"
+    bl    l_to
+    AT    14, 0
+    cstr  x0, "-3"
+    bl    l_to
+    AT    0, 0
+    cstr  x0, "9y"
+    bl    l_to
+    eor   w0, w0, #1
+    and   w20, w20, w0
+    AT    0, 0
+    mov   x0, #4
+    mov   x1, #0
+    bl    select
+    bl    l_hint
+    ns    x2, "The caret is in line 2 of 4.\n12:5 is line 12, column 5. +5 and -5 count from the caret."
+    msg   "isEqualToString:"
+    and   w0, w0, #1
+    and   w0, w0, w20
+    CHECK "the column counts characters and stops at the end of the line; the panel says where the caret is"
+
+    bl    longdoc                        // Find from the place on screen
+    mov   w20, #1
+    str   xzr, [x28, #G_BACK]
+    mov   x0, #10
+    mov   x1, #0
+    bl    select
+    ldr   x0, [x28, #G_TV]
+    fmov  d0, xzr
+    dbl   d1, 9000.0
+    msg   "scrollPoint:"
+    bl    turn
+    bl    topline
+    mov   x21, x0
+    cmp   x21, #50
+    csel  w20, w20, wzr, hi
+    FIELD G_FFIELD, "wor"
+    ldr   x0, [x28, #G_TV]
+    msg   "selectedRange"
+    mov   x22, x0
+    mov   x9, #120
+    udiv  x0, x0, x9
+    sub   x0, x0, x21
+    cmp   x0, #2
+    csel  w20, w20, wzr, ls
+    bl    topline
+    cmp   x0, x21
+    csel  w20, w20, wzr, eq
+    FIELD G_FFIELD, "words"
+    AT_   x22, 5
+    ldr   x0, [x28, #G_TV]               // a match in a line that the top edge cuts
+    msg   "visibleRect"
+    fmov  x23, d1
+    mov   x0, x22
+    bl    liney
+    fmov  d1, #6.0
+    fadd  d1, d0, d1
+    fmov  x24, d1
+    mov   x0, #10
+    mov   x1, #0
+    bl    select
+    fmov  d0, xzr
+    fmov  d1, x24
+    ldr   x0, [x28, #G_TV]
+    msg   "scrollPoint:"
+    bl    turn
+    FIELD G_FFIELD, "word"
+    ldr   x0, [x28, #G_TV]
+    msg   "selectedRange"
+    cmp   x0, x22
+    csel  w20, w20, wzr, hi
+    ldr   x0, [x28, #G_TV]
+    msg   "visibleRect"
+    fmov  d0, x24
+    fcmp  d0, d1
+    csel  w20, w20, wzr, eq
+    FIELD G_FFIELD, "nowhere"
+    DO    "goBack:"
+    AT    10, 0
+    mov   w0, w20
+    CHECK "words typed in Find: the first match on the screen, not the one at a caret far above; Go Back leads to the caret"
+    mov   w20, #1
+    mov   x0, #130
+    mov   x1, #0
+    bl    select
+    ldr   x0, [x28, #G_TV]
+    fmov  d0, xzr
+    fmov  d1, xzr
+    msg   "scrollPoint:"
+    bl    turn
+    FIELD G_FFIELD, "words"
+    AT    245, 5
+    ldr   x0, [x28, #G_U16]
+    mov   x1, #0
+    bl    app_show
+    bl    turn
+    FIELD G_FFIELD, "some"
+    AT    0, 4
+    DO    "findDone:"
+    mov   w0, w20
+    CHECK "a caret on the screen counts, also the one at the end of the text"
+
+    START "one\n\ntwo\n\nthree", 0, 0     // back to the last edit
+    selr  x0, "goBack:"
+    bl    enabled
+    bic   w20, w20, w0
+    mov   x0, #5
+    mov   x1, #0
+    bl    select
+    cstr  x0, "xy"
+    bl    type
+    selr  x0, "goBack:"
+    bl    enabled
+    bic   w20, w20, w0
+    mov   x0, #14
+    mov   x1, #0
+    bl    select
+    selr  x0, "goBack:"
+    bl    enabled
+    and   w20, w20, w0
+    DO    "goBack:"
+    AT    7, 0
+    DO    "goBack:"
+    AT    14, 0
+    mov   w0, w20
+    CHECK "Go Back with no jump before: to the last edit, and there again"
+    mov   w20, #1
+    str   xzr, [x28, #G_BACK]
+    mov   x0, #1
+    bl    l_line
+    DO    "goBack:"
+    AT    14, 0
+    mov   w0, w20
+    CHECK "a jump comes before an edit"
+    OPEN  "c.md", "new"
+    ldr   x9, [x28, #G_EDITAT]
+    cmp   x9, #0
+    cset  w0, eq
+    CHECK "another file has no last edit"
+
+    .irp  k, F_BOLD, F_ITALIC, F_STRIKE, F_CODE   // the key once more
+    START "a  b", 2, 0
+    mov   w0, #\k
+    bl    app_format
+    bl    turn
+    TEXT_IS "a  b"
+    eor   w22, w20, #1
+    mov   w20, #1
+    mov   w0, #\k
+    bl    app_format
+    bl    turn
+    TEXT_IS "a  b"
+    AT    2, 0
+    and   w23, w20, w22
+    mov   w20, #1
+    UNDO  "undo"
+    TEXT_IS "a  b"                       // the marks are there again
+    bic   w0, w23, w20
+    CHECK "\k and again with nothing typed: the marks go, one undo step"
+    .endr
+    FMT   F_ITALIC, "a ****** b", 5, 0, "a **** b", 4, 0, "Italic off inside of empty bold and italic"
+    FMT   F_BOLD, "a ****** b", 5, 0, "a ** b", 3, 0, "Bold off there"
+    FMT   F_BOLD, "****", 2, 0, "", 0, 0, "Bold off in a text of nothing else"
+    FMT   F_CODE, "``", 1, 0, "", 0, 0, "Inline Code off there"
+
+    FMT   F_BOLD, "a ______ b", 5, 0, "a ___****___ b", 7, 0, "a row of _ is no empty mark"
+    START "***a******b***", 7, 0
+    mov   x0, #7
+    mov   w1, #F_ITALIC
+    bl    q_empty
+    eor   w0, w0, #1
+    and   w20, w20, w0
+    TEXT_IS "***a******b***"
+    mov   w0, w20
+    CHECK "nor are the marks of two words side by side"
+
+    START "one\n\ntwo\n\nthree", 5, 0   // the last edit, again and again
+    str   xzr, [x28, #G_BACK]
+    cstr  x0, "x"
+    bl    type
+    mov   x0, #0
+    mov   x1, #0
+    bl    select
+    DO    "goBack:"
+    AT    6, 0
+    cstr  x0, "y"
+    bl    type
+    mov   x0, #14
+    mov   x1, #0
+    bl    select
+    DO    "goBack:"
+    AT    7, 0
+    mov   x0, #0
+    mov   x1, #3
+    bl    select
+    cstr  x0, "*"
+    bl    type
+    AT    1, 3
+    selr  x0, "goBack:"
+    bl    enabled
+    bic   w0, w20, w0
+    CHECK "each edit starts the way anew; right at the edit there is none"
+    mov   x0, #1
+    str   x0, [x28, #G_EDITAT]
+    str   wzr, [x28, #G_EDITED]
+    DO    "newDocument:"
+    ldr   x9, [x28, #G_EDITAT]
+    cmp   x9, #0
+    cset  w0, eq
+    CHECK "a new document has no last edit"
+
+    bl    longdoc                        // undo far away
+    mov   w20, #1
+    mov   x0, #10
+    mov   x1, #0
+    bl    select
+    cstr  x0, "x"
+    bl    type
+    mov   x0, #24000
+    mov   x1, #0
+    bl    app_show
+    bl    turn
+    UNDO  "undo"
+    bl    topline
+    cmp   x0, #3
+    cset  w0, ls
+    CHECK "undo scrolls to the place that changed"
+
+    bl    longdoc                        // the same text as HTML: reader view and back
+    cstr  x0, "long.html"
+    LA    x1, longtext
+    mov   x2, #48000
+    bl    open_as
+    bl    app_unread
+    bl    turn
+    ldr   x0, [x28, #G_TV]
+    fmov  d0, xzr
+    dbl   d1, 5000.0
+    msg   "scrollPoint:"
+    bl    turn
+    mov   x0, #20
+    mov   x1, #4
+    bl    select
+    bl    topline
+    mov   x21, x0
+    cmp   x0, #20
+    cset  w20, hi
+    bl    app_reader
+    and   w20, w20, w0
+    bl    turn
+    bl    app_unread
+    bl    turn
+    bl    topline
+    cmp   x0, x21
+    csel  w20, w20, wzr, eq
+    AT    20, 4
+    mov   w0, w20
+    CHECK "the source keeps its place on screen and its selection behind the reader view"
+    RETN
+
+.macro SAYSU text                        // SAYS with other signs than ASCII
+    cstr  x0, "\text"
+    bl    nsc
+    mov   x21, x0
+    ldr   x0, [x28, #G_FCOUNT]
+    msg   "stringValue"
+    mov   x2, x21
+    msg   "isEqualToString:"
+    and   w0, w0, #1
+    and   w20, w20, w0
+.endm
+.macro TITLE text                         // w20 &= the title of the window
+    ldr   x0, [x28, #G_WIN]
+    msg   "title"
+    ns    x2, "\text"
+    msg   "isEqualToString:"
+    and   w0, w0, #1
+    and   w20, w20, w0
+.endm
+.macro MAIL text, want
+    cstr  x0, "\text"
+    bl    mail
+    cmp   w0, #\want
+    csel  w20, w20, wzr, eq
+.endm
+.macro RUBS text, at, want, now, name     // Backspace
+    START "\text", \at, 0
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "deleteBackward:"
+    msg   "doCommandBySelector:"
+    bl    turn
+    TEXT_IS "\want"
+    AT    \now, 0
+    mov   w0, w20
+    CHECK "\name"
+.endm
+FN round10, 64
+    TYPED "~~", "a word b", 2, 4, "a ~~word~~ b", 4, 4, "~ typed twice strikes the selected words through"
+    TYPED "~", "`a word b`", 3, 4, "`a ~ b`", 4, 0, "~ in code is a character"
+    TYPED "~", "a b", 2, 0, "a ~b", 3, 0, "~ with no selection is one too"
+
+    mov   w20, #1
+    MAIL  "a@b.c", 1
+    MAIL  "Jo.Do+x_y-z@mail.b-c.co.uk", 1
+    MAIL  "", 0
+    MAIL  "a", 0
+    MAIL  "a@b", 0
+    MAIL  "@b.c", 0
+    MAIL  "a@.c", 0
+    MAIL  "a@b.", 0
+    MAIL  "a@b..c", 0
+    MAIL  ".a@b.c", 0
+    MAIL  "a.@b.c", 0
+    MAIL  "a@b@c.d", 0
+    MAIL  "a b@c.d", 0
+    MAIL  "a@b_c.d", 0
+    MAIL  "a@b.c, d@e.f", 0
+    MAIL  "\303\251@b.c", 0
+    MAIL  "a@", 0
+    MAIL  "a@1", 0
+    MAIL  "react@18.2.0", 0
+    MAIL  "icon@2x.png", 0
+    MAIL  "me@2xy.com", 1
+    MAIL  "me@x2.com", 1
+    mov   w0, w20
+    CHECK "what a mail address is"
+    PASTE " a@b.co\n", "ask me now", 4, 2, 1, "ask [me](mailto:a@b.co) now", 23, "a pasted mail address makes a link"
+    PASTE "https://x.io", "ask a@b.co now", 4, 6, 0, "ask a@b.co now", 0, "one address over another is a plain paste"
+    ACT   "insertLink:", "a@b.co", 0, 6, "[](mailto:a@b.co)", 1, 0, "Cmd+K on a mail address puts it in its place"
+
+    PASTE "b@c.de", "ask a@b.co now", 4, 6, 0, "ask a@b.co now", 0, "nor does a mail address go round another"
+    ACT   "insertImage:", "a@b.co", 0, 6, "a@b.co", 0, 6, "a mail address is no picture"
+
+    RUBS  "**bold** x", 7, "**bold* x", 6, "Backspace in the end mark of a bold word takes one character"
+    RUBS  "**bold**", 7, "**bold*", 6, "also at the end of the text"
+    RUBS  "x **bold**", 3, "x *bold**", 2, "and in its start mark"
+    RUBS  "word****", 6, "word", 4, "empty marks right behind a word go"
+    RUBS  "a **** b", 4, "a  b", 2, "Backspace in empty bold takes both sides"
+    RUBS  "a ** b", 3, "a  b", 2, "in empty italic"
+    RUBS  "a ~~~~ b", 4, "a  b", 2, "in empty strikethrough"
+    RUBS  "a `` b", 3, "a  b", 2, "in empty code"
+    RUBS  "a **b** c", 4, "a *b** c", 3, "with a word inside it takes one character"
+    RUBS  "a ** b", 4, "a * b", 3, "and behind the marks"
+    RUBS  "**a****b**", 5, "**a***b**", 4, "and between the marks of two words"
+    RUBS  "**", 1, "", 0, "nothing else in the text"
+    UNDO  "undo"
+    mov   w20, #1
+    TEXT_IS "**"
+    mov   w0, w20
+    CHECK "undo brings them back"
+    START "", 0, 0
+    cstr  x0, "ab "
+    bl    type
+    mov   w0, #F_BOLD
+    bl    app_format
+    bl    turn
+    TEXT_IS "ab ****"
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "deleteBackward:"
+    msg   "doCommandBySelector:"
+    bl    turn
+    TEXT_IS "ab "
+    UNDO  "undo"
+    TEXT_IS "ab ****"
+    UNDO  "undo"
+    TEXT_IS "ab "
+    mov   w0, w20
+    CHECK "each a step of its own"
+
+    START "one two one", 5, 0            // over the end
+    DO    "findShow:"
+    FIELD G_FFIELD, "one"
+    AT    8, 3
+    SAYS  "2 of 2"
+    DO    "findNext:"
+    AT    0, 3
+    SAYSU "\342\206\273 1 of 2"
+    DO    "findNext:"
+    SAYS  "2 of 2"
+    DO    "findPrevious:"
+    SAYS  "1 of 2"
+    DO    "findPrevious:"
+    AT    8, 3
+    SAYSU "\342\206\273 2 of 2"
+    mov   x0, #0
+    mov   x1, #3
+    bl    select
+    bl    find_paint
+    SAYS  "1 of 2"
+    FIELD G_FFIELD, "two"
+    AT    4, 3
+    SAYS  "1 of 1"
+    mov   w0, w20
+    CHECK "a match behind the end has a round arrow"
+
+    START "- [ ] one\n- [ ] two", 0, 0   // Cmd+Return in the find bar
+    DO    "findShow:"
+    FIELD G_FFIELD, "two"
+    selr  x0, "toggleTask:"
+    bl    enabled
+    and   w20, w20, w0
+    DO    "toggleTask:"
+    IS    G_FINDON, 0
+    AT    16, 3
+    TEXT_IS "- [ ] one\n- [ ] two"
+    DO    "toggleTask:"
+    TEXT_IS "- [ ] one\n- [x] two"
+    mov   w0, w20
+    CHECK "Cmd+Return in the find field closes the bar and leaves the to-do alone; in the text it marks it"
+    OPEN  "f.json", "{\"a\": 1}\n"
+    bl    app_unread
+    mov   w20, #1
+    selr  x0, "toggleTask:"
+    bl    enabled
+    bic   w20, w20, w0
+    DO    "findShow:"
+    selr  x0, "toggleTask:"
+    bl    enabled
+    and   w20, w20, w0
+    DO    "toggleTask:"
+    IS    G_FINDON, 0
+    mov   w0, w20
+    CHECK "in JSON too"
+
+    mov   w20, #1                        // the title of a text with no file
+    TITLE "f.json"
+    DO    "newDocument:"
+    TITLE "Untitled"
+    cstr  x0, "words"
+    bl    type
+    TITLE "Untitled"
+    cstr  x0, "\n\n# My *plan*: v1.2"
+    bl    type
+    TITLE "My plan- v1.2"
+    mov   x0, #0
+    mov   x1, #5
+    bl    select
+    cstr  x0, "# First"
+    bl    type
+    TITLE "First"
+    UNDO  "undo"
+    TITLE "My plan- v1.2"
+    ldr   x0, [x28, #G_U16]
+    mov   x1, x0
+    mov   x0, #0
+    bl    select
+    cstr  x0, "x"
+    bl    type
+    TITLE "Untitled"
+    cstr  x0, "\n# Two"
+    bl    type
+    cstr  x0, "named.md"
+    bl    path
+    bl    app_save_to
+    TITLE "named.md"
+    cstr  x0, "\n# Three\n"
+    bl    type
+    mov   x0, #0
+    mov   x1, #0
+    bl    select
+    cstr  x0, "# Zero\n"
+    bl    type
+    TITLE "named.md"
+    mov   w0, w20
+    CHECK "a new document has its first heading as title, a saved one its name"
+    RETN
+
+FN round11, 64
+    RUBS  "# Title", 2, "Title", 0, "Backspace behind the marks of a heading makes it plain"
+    RUBS  "a\n\n###  Title\nb", 8, "a\n\nTitle\nb", 3, "with two blanks, in the middle of the text"
+    RUBS  "# ", 2, "#", 1, "an empty heading loses one character"
+    RUBS  "## \na", 3, "##\na", 2, "also with a line below"
+    RUBS  "#  Title", 2, "# Title", 1, "a blank in front of a blank goes alone"
+    RUBS  "# Title", 1, " Title", 0, "in front of the blank it is a plain key"
+    RUBS  "# a b", 4, "# ab", 3, "and between the words"
+    RUBS  "####### a", 8, "#######a", 7, "seven marks are no heading"
+    RUBS  "a # b", 4, "a #b", 3, "nor is a # behind a word"
+    RUBS  "```\n# a\n```", 6, "```\n#a\n```", 5, "in a code block # is a character"
+    RUBS  "a\n\n    # b", 9, "a\n\n    #b", 8, "in one with a margin too"
+    RUBS  "- # a", 4, "- a", 2, "a heading in an item"
+    RUBS  "- # a", 2, "# a", 0, "and the item around it"
+    RUBS  "> # a", 4, "> a", 2, "a heading in a quote"
+    RUBS  "> a", 2, "a", 0, "Backspace at the start of a quote ends it"
+    RUBS  "> > a", 4, "> a", 2, "one level at a time"
+    RUBS  ">> a", 3, ">a", 1, "without a blank between them"
+    RUBS  ">>a", 2, ">a", 1, "or behind them"
+    RUBS  "> a\n> \n> b", 6, "> a\n\n> b", 4, "on an empty line of it"
+    RUBS  "> - a", 2, "- a", 0, "a list in a quote"
+    RUBS  "> - a", 4, "> a", 2, "the marker goes first"
+    RUBS  ">   a", 4, ">  a", 3, "more blanks go one by one"
+    RUBS  "> a b", 4, "> ab", 3, "behind a word it is a plain key"
+    RUBS  "a > b", 4, "a >b", 3, "a > in the text"
+    RUBS  "```\n> a\n```", 6, "```\n>a\n```", 5, "a > in a code block"
+    RUBS  "> ```\n> a\n> ```", 8, "> ```\n>a\n> ```", 7, "a code block in a quote keeps its marks"
+    RUBS  "\360\237\230\200\n\n> \303\251", 6, "\360\237\230\200\n\n\303\251", 4, "behind an emoji"
+    RUBS  "<pre>\n# a\n</pre>", 8, "<pre>\n#a\n</pre>", 7, "a # in HTML"
+    RUBS  "<!--\n# a\n-->", 7, "<!--\n#a\n-->", 6, "in a comment"
+    RUBS  "<div\n  class=\"x\"\n> a</div>", 19, "<div\n  class=\"x\"\n>a</div>", 18, "the end of a tag"
+    RUBS  "- > a", 4, "- a", 2, "a quote in an item"
+    RUBS  "- > > a", 6, "- > a", 4, "one level of it"
+    RUBS  "- >  a", 5, "- > a", 4, "and its blanks one by one"
+    START "x\n\n## Two", 6, 0
+    ldr   x0, [x28, #G_TV]
+    selr  x2, "deleteBackward:"
+    msg   "doCommandBySelector:"
+    bl    turn
+    UNDO  "undo"
+    TEXT_IS "x\n\n## Two"
+    mov   w0, w20
+    CHECK "one undo brings the marks back"
+
+    KEYED "insertTab:", "a word b", 2, 4, "  a word b", 4, 4, "Tab does not take the place of selected words"
+    KEYED "insertBacktab:", "  a word b", 4, 4, "a word b", 2, 4, "Shift+Tab takes them back"
+    KEYED "insertTab:", "```\nab\n```", 4, 2, "```\n  ab\n```", 6, 2, "in a code block too"
+
+    KEYED "insertTab:", "a\n    \nb", 2, 4, "a\n\t\nb", 3, 0, "selected blanks alone become a tab"
+    KEYED "insertBacktab:", "abc", 0, 3, "abc", 0, 3, "Shift+Tab with no margin changes nothing"
+    PASTE "www.info@x.io", "a word b", 2, 4, 1, "a [word](mailto:www.info@x.io) b", 30, "a mail address that starts with www"
+    PASTE "www.x.io/a", "a word b", 2, 4, 1, "a [word](https://www.x.io/a) b", 28, "a pasted www address makes a link"
+    PASTE " WWW.x.io ", "a word b", 2, 4, 1, "a [word](https://WWW.x.io) b", 26, "in capitals, with blanks around it"
+    PASTE "www.x.io/(a)", "a word b", 2, 4, 1, "a [word](<https://www.x.io/(a)>) b", 32, "with parentheses"
+    PASTE "www.x", "a word b", 2, 4, 0, "a word b", 0, "www.x is none"
+    PASTE "www..x", "a word b", 2, 4, 0, "a word b", 0, "nor is www..x"
+    PASTE "www.x.", "a word b", 2, 4, 0, "a word b", 0, "nor www.x."
+    PASTE "www.x.io is good", "a word b", 2, 4, 0, "a word b", 0, "nor words that start with one"
+    PASTE "https://x.io", "a www.x.io b", 2, 8, 0, "a www.x.io b", 0, "one over another is a plain paste"
+    ACT   "insertLink:", "www.x.io", 0, 8, "[](https://www.x.io)", 1, 0, "Cmd+K on one puts it in its place"
+
+    ACT   "deleteLine:", "abc\ndefg\nhijk", 7, 0, "abc\nhijk", 7, 0, "Delete Line keeps the column"
+    ACT   "deleteLine:", "abcd\nef", 4, 0, "ef", 2, 0, "a shorter line: its end"
+    ACT   "deleteLine:", "abcd\nefgh", 7, 0, "abcd", 2, 0, "the last line: the column in the one above"
+    ACT   "deleteLine:", "ab\n\360\237\230\200c", 1, 0, "\360\237\230\200c", 0, 0, "never inside an emoji"
+    ACT   "deleteLine:", "\303\251\303\251\303\251\nabc\nxyz", 6, 0, "\303\251\303\251\303\251\nxyz", 6, 0, "characters, not bytes"
+    ACT   "deleteLine:", "abc\n", 2, 0, "", 0, 0, "nothing is left"
+
+    START "", 0, 0                       // was there already: these must stay
+    mov   w0, #F_QUOTE
+    bl    app_format
+    bl    turn
+    TEXT_IS "> "
+    AT    2, 0
+    cstr  x0, "a"
+    bl    type
+    TEXT_IS "> a"
+    mov   w0, w20
+    CHECK "Quote on an empty line: the words come behind the mark"
+    START "# one\n\none", 0, 0
+    DO    "findShow:"
+    FIELD G_FFIELD, "one"
+    ldr   x0, [x28, #G_WIN]
+    ldr   x2, [x28, #G_TABLE]
+    msg   "makeFirstResponder:"
+    AT    2, 3
+    DO    "findNext:"
+    AT    7, 3
+    DO    "findPrevious:"
+    AT    2, 3
+    bl    m_done
+    mov   w0, w20
+    CHECK "Find Next works from the outline"
+    RETN
+
 // enabled(x0 selector) -> w0 1 if a menu item with that action is on
 FN enabled
     mov   x19, x0
@@ -3837,6 +5344,22 @@ FN _app_typebench, 1024
     add   x0, sp, #528
     cstr  x1, "its CPU time"
     bl    numbers
+    bl    now                            // what a pinch does, 20 times
+    mov   x21, x0
+    mov   x20, #20
+2:  ldr   w0, [x28, #G_PT]
+    eor   w0, w0, #1
+    bl    q_zoom
+    bl    visible
+    subs  x20, x20, #1
+    b.ne  2b
+    bl    now
+    sub   x0, x0, x21
+    mov   x9, #20000
+    udiv  x9, x0, x9
+    str   x9, [sp]
+    cstr  x0, "text size step: %llu us\n"
+    bl    _printf
     mov   w0, #0
 9:  mov   x19, x0
     mov   x0, x27

@@ -1,9 +1,10 @@
 // qol.s: small comforts of the window. The ranked list is ../QOL.md. Everything here runs on a command, on Return, on a paste
 // or on a hover, never on a plain key press; text is always changed through `replace` or insertText, so undo knows it.
 .include "app_defs.inc"
-.globl q_setup, q_start, q_command, q_surround, q_paste, q_paste_link, q_valid, q_note, q_noted, q_name, q_reload, q_active, q_new, q_revert
-.globl q_word, q_folder, q_spelled, q_nobreak, q_tasks, editable, remember, remembered, item, lineends, incode, listmark, choose, q_read, q_spell, q_split
-.globl q_reveal, q_copypath, q_link, q_task, q_bigger, q_smaller, q_actual, q_zoom, q_tip, q_words, q_recent, q_recents, q_nokeys, q_clear, q_keep, words_of, q_leave, q_return
+.include "view_defs.inc"
+.globl mail, q_setup, q_start, q_command, q_surround, q_paste, q_paste_link, q_valid, q_note, q_noted, q_name, q_heading, q_reload, q_active, q_new, q_revert
+.globl q_trim, q_empty, q_asks, q_same, q_fill, q_pinch, q_word, q_folder, q_spelled, q_nobreak, q_tasks, editable, remember, remembered, item, lineends, incode, listmark, choose, q_read, q_spell, q_split
+.globl back, place, liney, q_last, q_pick, samefile, q_reveal, q_copypath, q_link, q_task, q_bigger, q_smaller, q_actual, q_zoom, q_tip, q_words, q_recent, q_recents, q_nokeys, q_clear, q_keep, words_of, q_leave, q_return
 .text
 
 .macro BEEP                              // silent in the self-test
@@ -640,6 +641,7 @@ FN margin, MARGIN_BUF
     RETN
 
 // unmark() -> w0 1 if the caret stood right behind a list marker, which is gone now, with its box. Quote marks and margin stay.
+// Behind quote marks the last one goes, and in front of the words of a heading its marks.
 FN unmark
     bl    editable
     cbz   w0, 8f
@@ -651,7 +653,26 @@ FN unmark
     ldr   x0, [x28, #G_ST]               // most presses end here: no blank or ] in front, or a letter before that
     msg   "string"
     mov   x19, x0
-    mov   x20, x26
+    sub   x2, x26, #1                    // between empty marks: both go
+    msg   "characterAtIndex:"
+    and   w0, w0, #0xffff
+    mov   w1, #F_STRIKE
+    cmp   w0, #'~'
+    b.eq  11f
+    mov   w1, #F_CODE
+    cmp   w0, #'`'
+    b.eq  11f
+    cmp   w0, #'*'
+    b.ne  12f
+    mov   x0, x26
+    mov   w1, #F_BOLD
+    bl    q_empty
+    cbnz  w0, 9f
+    mov   w1, #F_ITALIC
+11: mov   x0, x26
+    bl    q_empty
+9:  RETN
+12: mov   x20, x26
     cstr  x21, " \t]"
 1:  sub   x20, x20, #1
     mov   x0, x19
@@ -663,7 +684,7 @@ FN unmark
     mov   x1, x21
     bl    among
     cbz   w0, 8f
-    cstr  x21, " \t>-+*.)[]xX0123456789"
+    cstr  x21, " \t>-+*.)[]xX0123456789#"
     sub   x9, x26, x20
     cmp   x9, #NL_MOST
     b.hs  8f
@@ -684,13 +705,19 @@ FN unmark
     mov   x0, x19
     mov   x1, x20
     bl    lineends
+    mov   x24, x0
+    mov   x25, x1
     mov   x2, x1
     mov   x1, x0
     mov   x0, x19
     bl    item
-    tbnz  x1, #63, 8f
+    cmp   x0, x21                        // behind quote marks
+    ccmp  x0, x24, #4, eq
+    b.ne  5f
+    mov   x22, x0
+    tbnz  x1, #63, 31f
     cmp   x2, x21
-    b.ne  8f
+    b.ne  4f
     mov   x22, x1
     mov   x0, x1
     bl    codeline
@@ -698,7 +725,72 @@ FN unmark
     mov   x0, x22
     bl    listmark
     cbz   w0, 8f
-    ldr   x0, [x28, #G_TV]
+    b     7f
+31: ldrb  w9, [x19, x22]
+    cmp   w9, #' '
+    ccmp  w9, #9, #4, ne
+    b.ne  41f
+    add   x22, x22, #1
+    b     31b
+4:  mov   x22, x2                        // a heading in an item, or a quote
+    mov   x9, x2
+45: cmp   x9, x21
+    b.hs  46f
+    ldrb  w10, [x19, x9]
+    cmp   w10, #' '
+    mov   w11, #'>'
+    ccmp  w10, w11, #4, ne
+    b.ne  41f
+    add   x9, x9, #1
+    b     45b
+46: b.ne  8f                             // the caret is in front of it
+    sub   x9, x21, #1
+    ldrb  w10, [x19, x9]
+    cmp   w10, #' '
+    cset  x10, eq
+    sub   x9, x9, x10
+    ldrb  w10, [x19, x9]
+    cmp   w10, #'>'
+    b.eq  5f
+    b     8f
+41: mov   x9, x22
+42: ldrb  w10, [x19, x9]
+    add   x9, x9, #1
+    cmp   w10, #'#'
+    b.eq  42b
+    sub   x11, x9, x22                   // one more than the marks
+    sub   x11, x11, #2
+    cmp   x11, #6
+    b.hs  8f
+    sub   x9, x9, #1
+    cmp   x9, x21
+    b.hs  8f
+43: ldrb  w10, [x19, x9]                 // blanks up to the caret, and words behind it
+    cmp   w10, #' '
+    ccmp  w10, #9, #4, ne
+    b.ne  44f
+    add   x9, x9, #1
+    b     43b
+44: cmp   x9, x21
+    b.ne  8f
+    cmp   x9, x25
+    b.hs  8f
+    b     6f
+5:  sub   x22, x21, #1                   // the last > and its blank
+    ldrb  w9, [x19, x22]
+    cmp   w9, #' '
+    cset  x9, eq
+    sub   x22, x22, x9
+6:  mov   x0, x21
+    bl    codeline
+    cbnz  w0, 8f
+    mov   x0, x22
+    bl    codeline
+    cbnz  w0, 8f
+    cbz   w1, 8f                         // plain text to the parser
+    cmp   w1, #R_HTML
+    b.eq  8f
+7:  ldr   x0, [x28, #G_TV]
     msg   "breakUndoCoalescing"
     sub   x1, x21, x22                   // all ASCII: bytes are units
     sub   x26, x26, x1
@@ -803,6 +895,229 @@ FN q_word
 8:  mov   x0, x19
     mov   x1, #0
     RETN
+
+// q_empty(x0 unit, w1 F_BOLD .. F_CODE) -> w0 1 if the caret stood between marks of that format with nothing inside: they are gone.
+// The runs on both sides must be equal: ** or *** for bold, * or *** for italic, ~~, one backtick. Not in code, and not with text
+// at both outer ends: those are the marks of two words side by side.
+FN q_empty
+    mov   x19, x0
+    mov   w20, w1
+    cbz   x0, 8f
+    bl    code_at
+    cbnz  w0, 8f
+    ldr   x0, [x28, #G_ST]
+    msg   "length"
+    mov   x21, x0
+    cmp   x19, x0
+    b.hs  8f
+    ldr   x0, [x28, #G_ST]
+    msg   "string"
+    mov   x22, x0
+    mov   x2, x19
+    msg   "characterAtIndex:"
+    and   w23, w0, #0xffff               // the mark
+    mov   x24, #1                        // the run in front, 4 at most
+1:  subs  x2, x19, x24
+    b.lo  2f
+    mov   x0, x22
+    msg   "characterAtIndex:"
+    and   w0, w0, #0xffff
+    cmp   w0, w23
+    b.ne  2f
+    add   x24, x24, #1
+    cmp   x24, #4
+    b.ls  1b
+2:  sub   x24, x24, #1
+    mov   x25, #1                        // the run behind
+3:  add   x2, x19, x25
+    cmp   x2, x21
+    b.hs  4f
+    mov   x0, x22
+    msg   "characterAtIndex:"
+    and   w0, w0, #0xffff
+    cmp   w0, w23
+    b.ne  4f
+    add   x25, x25, #1
+    cmp   x25, #4
+    b.lo  3b
+4:  cmp   x24, x25
+    b.ne  8f
+    mov   w26, #0                        // the characters outside, 0 at an end of the text
+    subs  x2, x19, x24
+    b.eq  41f
+    sub   x2, x2, #1
+    mov   x0, x22
+    msg   "characterAtIndex:"
+    and   w26, w0, #0xffff
+41: mov   w0, #0
+    add   x2, x19, x25
+    cmp   x2, x21
+    b.hs  42f
+    mov   x0, x22
+    msg   "characterAtIndex:"
+    and   w0, w0, #0xffff
+42: cmp   w26, #' '
+    cset  w10, hi
+    cmp   w0, #' '
+    cinc  w10, w10, hi
+    cbz   w10, 43f
+    cmp   w10, #2
+    b.eq  8f
+    ldr   x9, [x28, #G_CURLEN]           // text at one end: in the middle of a mark that works, as in **a*|*
+    cmp   x19, x9
+    b.hs  43f
+    ldr   x9, [x28, #G_CUR]
+    ldrb  w9, [x9, x19]
+    lsr   w9, w9, #5
+    cmp   w9, #R_DIM
+    b.eq  8f
+43: mov   x21, #2                        // marks to take away on each side
+    cmp   w20, #F_STRIKE
+    b.hi  6f
+    b.eq  5f
+    cmp   w23, #'*'                      // the commands write no _, and a row of those is a blank to fill in
+    b.ne  8f
+    cmp   x24, #3
+    b.eq  7f
+    b.hi  8f
+    add   x9, x20, x24                   // bold is 0 and has two, italic is 1 and has one
+    cmp   x9, #2
+    b.ne  8f
+7:  sub   x21, x21, x20
+    b     9f
+5:  cmp   w23, #'~'
+    ccmp  x24, #2, #0, eq
+    b.ne  8f
+    b     9f
+6:  cmp   w23, #'`'
+    ccmp  x24, #1, #0, eq
+    b.ne  8f
+    mov   x21, #1
+9:  ldr   x0, [x28, #G_TV]
+    msg   "breakUndoCoalescing"
+    sub   x19, x19, x21
+    mov   x0, x19
+    lsl   x1, x21, #1
+    ns    x2, ""
+    bl    replace
+    mov   x0, x19
+    mov   x1, #0
+    bl    choose
+    mov   w0, #1
+    RETN
+8:  mov   w0, #0
+    RETN
+
+// q_trim(x0 byte, x1 byte, w2 F_BOLD .. F_CODE) -> x0 and x1: the selection that a format command works on. No blanks and line ends at its edges, and in one
+// line no marker of a list, quote or heading in front: with marks round it, it would be none.
+// Marks of that format which are selected with their words are left out too: then they go off. Nothing but blanks: as it was.
+FN q_trim
+    mov   x19, x0
+    mov   x20, x1
+    mov   x23, x0
+    mov   x24, x1
+    mov   w26, w2
+    ldr   x21, [x28, #G_TEXT]
+1:  cmp   x19, x20
+    b.hs  8f
+    ldrb  w9, [x21, x19]
+    cmp   w9, #' '
+    ccmp  w9, #9, #4, ne
+    ccmp  w9, #10, #4, ne
+    b.ne  2f
+    add   x19, x19, #1
+    b     1b
+2:  sub   x9, x20, #1
+    ldrb  w9, [x21, x9]
+    cmp   w9, #' '
+    ccmp  w9, #9, #4, ne
+    ccmp  w9, #10, #4, ne
+    b.ne  3f
+    sub   x20, x20, #1
+    b     2b
+3:  mov   x0, x21
+    ldr   x1, [x28, #G_LEN]
+    mov   x2, x19
+    bl    lineends
+    cmp   x1, x20
+    b.lo  9f
+    mov   x22, x0
+    mov   x25, x1
+    bl    codeline
+    cbnz  w0, 9f
+    mov   x0, x21
+    mov   x1, x22
+    mov   x2, x25
+    bl    item
+    mov   x22, x0                        // behind the quote marks
+    tbnz  x1, #63, 4f
+    mov   x25, x2
+    mov   x0, x1
+    bl    listmark
+    cbz   w0, 4f
+    mov   x22, x25
+4:  mov   x9, x22                        // # to ######
+5:  ldrb  w10, [x21, x9]
+    cmp   w10, #'#'
+    b.ne  6f
+    add   x9, x9, #1
+    b     5b
+6:  sub   x11, x9, x22
+    sub   x11, x11, #1
+    cmp   x11, #5
+    b.hi  7f
+    cmp   w10, #' '
+    ccmp  w10, #9, #4, ne
+    b.ne  7f
+61: add   x9, x9, #1
+    ldrb  w10, [x21, x9]
+    cmp   w10, #' '
+    ccmp  w10, #9, #4, ne
+    b.eq  61b
+    mov   x22, x9
+7:  cmp   x22, x19
+    ccmp  x20, x22, #0, hi
+    csel  x19, x22, x19, hi
+9:  bl    app_refresh                    // the parser knows what is a mark: is there one node of that format from x19 to x20?
+    LA    x9, wraps
+    add   x9, x9, x26, lsl #1
+    ldrb  w22, [x9]                      // its kind, bytes of its mark
+    ldrb  w25, [x9, #1]
+    ldr   x10, [x28, #G_NODE]
+    ldr   w11, [x10, #N_END]
+    mov   x9, #0
+81: cmp   x9, x11
+    b.hs  83f
+    add   x12, x10, x9, lsl #4
+    ldp   w13, w14, [x12]
+    cmp   w13, w19
+    b.hi  83f
+    ldp   w15, w16, [x12, #N_KIND]
+    add   x9, x9, #1
+    cmp   w14, w20
+    csel  w9, w16, w9, lo                // it ends before
+    ccmp  w13, w19, #0, eq
+    ccmp  w15, w22, #0, eq
+    b.ne  81b
+    ldp   w13, w14, [x12, #N_SIZE]       // the first child is the mark; ``a`` has a longer one
+    sub   w14, w14, w13
+    cmp   w14, w25
+    b.ne  83f
+    add   x13, x19, x25
+    sub   x14, x20, x25
+    cmp   x13, x14
+    b.hs  83f
+    mov   x19, x13
+    mov   x20, x14
+83: mov   x0, x19
+    mov   x1, x20
+    RETN
+8:  mov   x0, x23
+    mov   x1, x24
+    RETN
+    .const
+wraps: .byte K_StrongEmphasis, 2, K_Emphasis, 1, K_Strikethrough, 2, K_InlineCode, 1
+.text
 
 FN q_folder                              // (x0 panel): it starts in the folder of the document, a new one where the user was last
     mov   x19, x0
@@ -971,7 +1286,26 @@ FN q_command                             // textView:doCommandBySelector:
 82: mov   w0, #0
     RETN
 
-FN q_task                                // toggleTask:
+// infind() -> w0 1 if a field of the find bar takes the keys
+FN infind
+    ldr   w0, [x28, #G_FINDON]
+    cbz   w0, 9f
+    ldr   x0, [x28, #G_FFIELD]
+    msg   "currentEditor"
+    mov   x19, x0
+    ldr   x0, [x28, #G_RFIELD]
+    msg   "currentEditor"
+    orr   x0, x0, x19
+    cmp   x0, #0
+    cset  w0, ne
+9:  RETN
+
+FN q_task                                // toggleTask: in the find bar Cmd+Return closes it, the match stays selected
+    bl    infind
+    cbz   w0, 1f
+    bl    m_done
+    RETN
+1:
     ldr   x0, [x28, #G_TV]
     msg   "selectedRange"
     mov   x2, x0
@@ -1131,6 +1465,42 @@ FN words_of
 8:  mov   x0, #0
     RETN
 
+// core(x0 location, x1 length) -> x0, x1 the same without the blanks at its ends. Only blanks: as it was.
+FN core
+    mov   x19, x0
+    mov   x20, x1
+    mov   x21, x0
+    add   x22, x0, x1
+    ldr   x0, [x28, #G_ST]
+    msg   "string"
+    mov   x23, x0
+1:  cmp   x22, x21                       // from the end
+    b.ls  8f
+    mov   x0, x23
+    sub   x2, x22, #1
+    msg   "characterAtIndex:"
+    and   w0, w0, #0xffff
+    cmp   w0, #' '
+    ccmp  w0, #9, #4, ne
+    b.ne  2f
+    sub   x22, x22, #1
+    b     1b
+2:  mov   x0, x23                        // there is a character that stops it
+    mov   x2, x21
+    msg   "characterAtIndex:"
+    and   w0, w0, #0xffff
+    cmp   w0, #' '
+    ccmp  w0, #9, #4, ne
+    b.ne  3f
+    add   x21, x21, #1
+    b     2b
+3:  mov   x0, x21
+    sub   x1, x22, x21
+    RETN
+8:  mov   x0, x19
+    mov   x1, x20
+    RETN
+
 // code_at(x0 unit) -> w0 like incode
 FN code_at
     ldr   x9, [x28, #G_CURLEN]
@@ -1206,7 +1576,18 @@ FN q_surround, 16
     cmp   w10, w22
     b.ne  1b
     ldrh  w23, [x9, #-2]
-    ldr   x0, [x28, #G_TV]
+    ldr   x0, [x28, #G_APP]              // a dead key: the character is still to come
+    msg   "currentEvent"
+    mov   x24, x0
+    cbz   x0, 11f
+    msg   "type"
+    cmp   x0, #10                        // NSEventTypeKeyDown
+    b.ne  11f
+    mov   x0, x24
+    msg   "characters"
+    msg   "length"
+    cbz   x0, 8f
+11: ldr   x0, [x28, #G_TV]
     msg   "undoManager"
     mov   x24, x0
     msg   "isUndoing"
@@ -1216,9 +1597,24 @@ FN q_surround, 16
     tbnz  w0, #0, 8f
     bl    editable
     cbz   w0, 8f
-    cmp   w22, #'*'                      // in code these are characters like others
+    cmp   w22, #'*'                      // marks with a blank inside do not work
     mov   w9, #'_'
+    mov   w10, #'`'
+    mov   w11, #'~'
     ccmp  w22, w9, #4, ne
+    ccmp  w22, w10, #4, ne
+    ccmp  w22, w11, #4, ne
+    b.ne  3f
+    mov   x0, x19
+    mov   x1, x20
+    bl    core
+    mov   x19, x0
+    mov   x20, x1
+3:  cmp   w22, #'*'                      // in code these are characters like others
+    mov   w9, #'_'
+    mov   w11, #'~'
+    ccmp  w22, w9, #4, ne
+    ccmp  w22, w11, #4, ne
     b.ne  2f
     mov   x0, x19
     bl    code_at
@@ -1256,7 +1652,7 @@ FN q_surround, 16
     RETN
     .const
     .p2align 1
-pairs: .short '*', '*', '_', '_', '`', '`', '(', ')', '[', ']', '"', '"', 0, 0
+pairs: .short '*', '*', '~', '~', '_', '_', '`', '`', '(', ')', '[', ']', '"', '"', 0, 0
 .text
 
 // address(x0 NSString) -> x0 the web or mail address that it is, without spaces around, or 0; w1 1 if it has a parenthesis
@@ -1315,6 +1711,126 @@ schemes: .byte 7
     .byte 0
 .text
 
+// target(x0 NSString) -> x0 and w1 like address, and a bare mail address gets its mailto:, www.x.io its https://
+.set MAIL_MOST, 254
+FN target
+    mov   x19, x0
+    cbz   x0, 9f
+    bl    address
+    cbnz  x0, 9f
+    mov   x0, x19
+    msg   "length"
+    cmp   x0, #SEL_MOST
+    b.hi  8f
+    cls   x0, NSCharacterSet
+    msg   "whitespaceAndNewlineCharacterSet"
+    mov   x2, x0
+    mov   x0, x19
+    msg   "stringByTrimmingCharactersInSet:"
+    mov   x19, x0
+    msg   "UTF8String"
+    cbz   x0, 8f
+    mov   x20, x0
+    bl    _strlen
+    cmp   x0, #MAIL_MOST
+    b.hi  1f
+    mov   x0, x20
+    bl    mail
+    cbz   w0, 1f
+    ns    x0, "mailto:"
+    mov   x1, x19
+    bl    join
+    mov   w1, #0
+    RETN
+1:  mov   x0, x20
+    cstr  x1, "www."                     // www.x.io
+    mov   x2, #4
+    bl    _strncasecmp
+    cbnz  w0, 8f
+    ldrb  w9, [x20, #4]
+    cmp   w9, #'.'
+    b.eq  8f
+    add   x0, x20, #4
+    mov   w1, #'.'
+    bl    _strchr
+    cbz   x0, 8f
+    ldrb  w9, [x0, #1]
+    cbz   w9, 8f
+    ns    x0, "https://"
+    mov   x1, x19
+    bl    join
+    bl    address
+9:  RETN
+8:  mov   x0, #0
+    mov   w1, #0
+    RETN
+
+// mail(x0 C string) -> w0 1 if it is name@host.end and nothing else: letters, digits and . _ + - in the name, letters, digits and
+// . - in the host, a dot in the host, no dot at an end of a part or beside another one, and only letters behind the last dot. So
+// react@18.2.0 is none, and icon@2x.png is taken out by hand. Leaf.
+mail:
+    mov   w8, #'.'                       // the character before
+    mov   w10, #0                        // 1 behind the @, 2 behind a dot there
+    mov   w12, #0                        // 1: a character that is no letter since the last dot
+1:  ldrb  w9, [x0], #1
+    cbz   w9, 5f
+    cmp   w9, #'.'
+    b.ne  2f
+    cmp   w8, #'.'
+    b.eq  8f
+    mov   w12, #0
+    cmp   w10, #0
+    mov   w11, #2
+    csel  w10, w11, wzr, ne
+    b     4f
+2:  cmp   w9, #'@'
+    b.ne  3f
+    cmp   w8, #'.'
+    b.eq  8f
+    cbnz  w10, 8f
+    ldrb  w11, [x0]
+    cbz   w11, 8f
+    ldrb  w11, [x0, #1]
+    cmp   w11, #'x'
+    b.ne  21f
+    ldrb  w11, [x0, #2]
+    cmp   w11, #'.'
+    b.ne  21f
+    ldrb  w11, [x0]
+    sub   w11, w11, #'0'
+    cmp   w11, #10
+    b.lo  8f
+21: mov   w10, #1
+    mov   w9, #'.'                       // no dot right behind it, and not the end
+    b     4f
+3:  orr   w11, w9, #0x20
+    sub   w11, w11, #'a'
+    cmp   w11, #26
+    b.lo  4f
+    mov   w12, #1
+    sub   w11, w9, #'0'
+    cmp   w11, #10
+    b.lo  4f
+    cmp   w9, #'-'
+    b.eq  4f
+    cbnz  w10, 8f
+    cmp   w9, #'_'
+    mov   w11, #'+'
+    ccmp  w9, w11, #4, ne
+    b.ne  8f
+4:  mov   w8, w9
+    b     1b
+5:  cbnz  w12, 8f
+    cmp   w10, #2
+    mov   w11, #'.'
+    ccmp  w8, w11, #4, eq
+    cset  w0, ne
+    cmp   w10, #2
+    csel  w0, w0, wzr, eq
+    ret
+8:  mov   w0, #0
+    ret
+
 // q_paste_link(x0 pasteboard) -> w0 1 if an address in it became a link on the selected words
 FN q_paste_link
     mov   x25, x0
@@ -1323,6 +1839,7 @@ FN q_paste_link
     ldr   x0, [x28, #G_TV]
     msg   "selectedRange"
     cbz   x1, 8f
+    bl    core
     mov   x19, x0
     mov   x20, x1
     bl    words_of
@@ -1340,7 +1857,7 @@ FN q_paste_link
     msg   "hasSuffix:"
     tbnz  w0, #0, 8f
     mov   x0, x21                        // one address over another: a plain paste
-    bl    address
+    bl    target
     cbnz  x0, 8f
     mov   x0, x19
     bl    code_at
@@ -1351,7 +1868,7 @@ FN q_paste_link
     mov   x0, x25
     ext   x2, _NSPasteboardTypeString
     msg   "stringForType:"
-    bl    address
+    bl    target
     cbz   x0, 8f
     mov   x22, x0
     mov   w23, w1
@@ -1471,11 +1988,30 @@ FN q_link                                // insertLink:, insertImage: the same w
     msg   "selectedRange"
     mov   x19, x0
     mov   x20, x1
+    bl    k_address                      // in a link already: to its address, ready to be typed or pasted over
+    cbz   w2, 5f
+    cmp   w2, #1
+    b.ne  8f
+    mov   x19, x0
+    bl    choose
+    ldr   x0, [x28, #G_TV]
+    mov   x2, x19
+    mov   x3, #0
+    msg   "scrollRangeToVisible:"
+    RETN
+5:  mov   x0, x19
+    mov   x1, x20
+    bl    core
+    mov   x19, x0
+    mov   x20, x1
     bl    words_of
     cbz   x0, 8f
     mov   x21, x0
-    bl    address
-    mov   x22, x0
+    cbz   x25, 51f
+    bl    address                        // a picture has no mail address
+    b     52f
+51: bl    target
+52: mov   x22, x0
     mov   w24, w1
     cbz   x20, 3f
     mov   x0, x19
@@ -1590,7 +2126,8 @@ FN q_keep
     cbnz  w9, 9f
     ldr   x9, [x28, #G_CURLEN]
     cbz   x9, 9f
-    ldr   x0, [x28, #G_TV]
+    mov   x20, #3
+1:  ldr   x0, [x28, #G_TV]
     msg   "visibleRect"
     fmov  x21, d1
     ldr   x0, [x28, #G_TV]
@@ -1610,6 +2147,12 @@ FN q_keep
     fmov  d1, x21
     fsub  d0, d0, d1
     str   d0, [x19, #24]
+    ldr   x0, [x28, #G_TV]               // measuring can lay out text, and then AppKit moves the view: once more
+    msg   "visibleRect"
+    fmov  x9, d1
+    subs  x20, x20, #1
+    ccmp  x9, x21, #4, ne
+    b.ne  1b
 9:  RETN
 
 // back(x0 what q_keep wrote): the same place again, in a text or a size that may differ
@@ -1624,6 +2167,14 @@ FN back
     csel  x3, x3, x9, ls
     ldr   x0, [x28, #G_TV]
     msg   "setSelectedRange:"
+    mov   x0, x19
+    bl    place
+    RETN
+
+// place(x0 what q_keep wrote): the same line on top again; the selection stays as it is
+FN place
+    mov   x19, x0
+    ldr   x20, [x28, #G_CURLEN]
     ldr   w9, [x28, #G_READER]
     cbnz  w9, 9f
     ldr   x21, [x19, #16]
@@ -1658,6 +2209,9 @@ FN again, 32
     mov   x19, x0
     mov   x0, sp
     bl    q_keep
+    ldr   x22, [x28, #G_BACK]
+    ldr   x23, [x28, #G_LANDED]
+    ldr   x24, [x28, #G_EDITAT]
     ldr   w20, [x28, #G_VIEWPREF]
     ldr   w9, [x28, #G_READER]
     add   w9, w9, #1                     // 1 source, 2 reader
@@ -1667,6 +2221,9 @@ FN again, 32
     mov   w21, w0
     str   w20, [x28, #G_VIEWPREF]
     cbnz  w0, 1f
+    str   x23, [x28, #G_LANDED]
+    str   x22, [x28, #G_BACK]            // the same file: its ways back stay
+    str   x24, [x28, #G_EDITAT]
     mov   x0, sp
     bl    back
 1:  mov   x0, x19
@@ -1795,6 +2352,9 @@ FN q_new                                 // newDocument: an empty text in the on
     ldr   x0, [x28, #G_TV]
     msg   "undoManager"
     msg   "removeAllActions"
+    str   xzr, [x28, #G_BACK]
+    str   xzr, [x28, #G_EDITAT]
+    str   wzr, [x28, #G_PLACED]
     bl    fit
     bl    app_refresh
     ldr   x0, [x28, #G_WIN]
@@ -1804,13 +2364,18 @@ FN q_new                                 // newDocument: an empty text in the on
 
 // q_name() -> x0 file name for a new document: its first heading, or Untitled.md
 .set NAME_MOST, 80
-FN q_name, 112
+FN q_name
     ldr   w9, [x28, #G_DIRTY]
     ldr   w10, [x28, #G_LATE]
     orr   w9, w9, w10
     cbz   w9, 1f
     bl    app_refresh
-1:  ldr   w9, [x28, #G_KIND]
+1:  bl    q_heading
+    RETN
+
+// q_heading() -> x0 the same from the outline as it is
+FN q_heading, 112
+    ldr   w9, [x28, #G_KIND]
     cbnz  w9, 8f
     ldr   x9, [x28, #G_NTOC]
     cbz   x9, 8f
@@ -1939,21 +2504,81 @@ FN q_noted                               // noteRecent:
 
 FN q_recents                             // menuNeedsUpdate: the menu is filled when it opens
     mov   x19, x2
-    mov   x0, x2
-    msg   "removeAllItems"
     recentsof
     msg   "recentDocumentURLs"
-    mov   x20, x0
+    mov   x1, x0
+    mov   x0, x19
+    bl    q_fill
+    RETN
+
+// q_fill(x0 menu, x1 NSArray of file NSURL): one item for each file that is there now. The list itself stays: a disk can come back.
+FN q_fill
+    mov   x19, x0
+    mov   x20, x1
+    msg   "removeAllItems"
+    mov   x0, x20
     msg   "count"
-    mov   x21, x0
+    mov   x27, x0
+    cls   x0, NSMutableArray
+    msg   "array"
+    mov   x26, x0
     mov   x22, #0
-1:  cmp   x22, x21
+1:  cmp   x22, x27
     b.hs  2f
     mov   x0, x20
     mov   x2, x22
     msg   "objectAtIndex:"
     mov   x23, x0
+    add   x22, x22, #1
+    msg   "fileSystemRepresentation"
+    cbz   x0, 1b
+    mov   w1, #0                         // F_OK
+    bl    _access
+    cbnz  w0, 1b
+    mov   x0, x26
+    mov   x2, x23
+    msg   "addObject:"
+    b     1b
+2:  mov   x20, x26
+    mov   x0, x20
+    msg   "count"
+    mov   x21, x0
+    mov   x22, #0
+3:  cmp   x22, x21
+    b.hs  7f
+    mov   x0, x20
+    mov   x2, x22
+    msg   "objectAtIndex:"
+    mov   x23, x0
     msg   "lastPathComponent"
+    mov   x25, x0
+    mov   x26, #0                        // the same name once more: say the folder
+4:  cmp   x26, x21
+    b.hs  6f
+    mov   x0, x20
+    mov   x2, x26
+    msg   "objectAtIndex:"
+    cmp   x26, x22
+    add   x26, x26, #1
+    b.eq  4b
+    msg   "lastPathComponent"
+    mov   x2, x25
+    msg   "isEqualToString:"
+    tbz   w0, #0, 4b
+    mov   x0, x25
+    ns    x1, " ("
+    bl    join
+    mov   x25, x0
+    mov   x0, x23
+    msg   "URLByDeletingLastPathComponent"
+    msg   "lastPathComponent"
+    mov   x1, x0
+    mov   x0, x25
+    bl    join
+    ns    x1, ")"
+    bl    join
+    mov   x25, x0
+6:  mov   x0, x25
     selr  x3, "openRecent:"
     bl    additem
     mov   x2, x23
@@ -1963,19 +2588,19 @@ FN q_recents                             // menuNeedsUpdate: the menu is filled 
     msg   "stringByAbbreviatingWithTildeInPath"
     mov   x2, x0
     mov   x0, x24
-    msg   "setToolTip:"                  // two files can have one name
+    msg   "setToolTip:"
     add   x22, x22, #1
-    b     1b
-2:  cbz   x21, 3f
+    b     3b
+7:  cbz   x21, 8f
     cls   x0, NSMenuItem
     msg   "separatorItem"
     mov   x2, x0
     mov   x0, x19
     msg   "addItem:"
-3:  ns    x0, "Clear Menu"
+8:  ns    x0, "Clear Menu"
     selr  x3, "clearRecent:"
     bl    additem
-    cmp   x21, #0
+    cmp   x27, #0
     cset  w2, ne
     msg   "setEnabled:"
     RETN
@@ -2184,16 +2809,113 @@ FN q_return, 64                          // the document was opened: back to whe
 FN q_recent                              // openRecent:
     mov   x0, x2
     msg   "representedObject"
-    bl    _objc_retain                   // the menu may be filled anew while the question is open
-    mov   x19, x0
-    bl    app_may_close
-    cbz   w0, 9f
-    mov   x0, x19
     msg   "fileSystemRepresentation"
-    cbz   x0, 9f
-    bl    open_path
-9:  mov   x0, x19
-    bl    _objc_release
+    bl    app_open
+    RETN
+
+FN q_last                                // reopenLast: the file that was open before this one
+    recentsof
+    msg   "recentDocumentURLs"
+    bl    q_pick
+    cbz   x0, 8f
+    bl    app_open
+    RETN
+8:  BEEP
+    RETN
+
+// q_pick(x0 NSArray of file NSURL, the last one first) -> x0 path of the first that is there and not in the window, or 0
+FN q_pick
+    mov   x19, x0
+    msg   "count"
+    mov   x20, x0
+    mov   x21, #0
+1:  cmp   x21, x20
+    b.hs  8f
+    mov   x0, x19
+    mov   x2, x21
+    msg   "objectAtIndex:"
+    add   x21, x21, #1
+    msg   "fileSystemRepresentation"
+    cbz   x0, 1b
+    mov   x22, x0
+    mov   w1, #0                         // F_OK
+    bl    _access
+    cbnz  w0, 1b
+    mov   x0, x22
+    bl    samefile
+    cbnz  w0, 1b
+    mov   x0, x22
+    RETN
+8:  mov   x0, #0
+    RETN
+
+// samefile(x0 path) -> w0 1 if that file is the one in the window
+.set ST_NLINK, 6
+FN samefile, 288
+    mov   x19, x0
+    ldr   x20, [x28, #G_PATH]
+    cbz   x20, 8f
+    mov   x1, sp
+    bl    _stat
+    cbnz  w0, 8f
+    mov   x0, x20
+    add   x1, sp, #144
+    bl    _stat
+    cbnz  w0, 8f                         // ours is gone: read what is there
+    ldr   w9, [sp]                       // st_dev
+    ldr   w10, [sp, #144]
+    ldr   x11, [sp, #8]                  // st_ino
+    ldr   x12, [sp, #144 + 8]
+    cmp   w9, w10
+    ccmp  x11, x12, #0, eq
+    b.ne  8f
+    ldrh  w9, [sp, #ST_NLINK]
+    cmp   w9, #1
+    b.eq  1f
+    mov   x0, x19                        // a file with two names: a save goes to the one that was opened
+    mov   x1, x20
+    bl    _strcmp
+    cbnz  w0, 8f
+1:  mov   w0, #1
+    RETN
+8:  mov   w0, #0
+    RETN
+
+// q_same(x0 path) -> w0 1 if that file is the one in the window, which comes to the front
+FN q_same
+    bl    samefile
+    cbz   w0, 8f
+    ldr   x0, [x28, #G_WIN]
+    msg   "isMiniaturized"
+    tbz   w0, #0, 2f
+    ldr   x0, [x28, #G_WIN]
+    mov   x2, #0
+    msg   "deminiaturize:"
+2:  bl    q_reload                       // newer on the disk, and no edits here
+    mov   w0, #1
+    RETN
+8:  mov   w0, #0
+    RETN
+
+// q_asks() -> x0 the question before unsaved text goes away, NSString. It names the file.
+FN q_asks
+    ldr   x9, [x28, #G_PATH]
+    cbz   x9, 1f
+    ldr   x0, [x28, #G_WIN]
+    msg   "title"
+    mov   x19, x0
+    cstr  x0, "Do you want to save the changes you made to \342\200\234"
+    bl    nsc
+    mov   x1, x19
+    bl    join
+    mov   x19, x0
+    cstr  x0, "\342\200\235?"
+    bl    nsc
+    mov   x1, x0
+    mov   x0, x19
+    bl    join
+    RETN
+1:  ns    x0, "Do you want to save the changes you made?"
     RETN
 
 // ================================================================ text size
@@ -2201,18 +2923,45 @@ FN q_recent                              // openRecent:
 .set PT_MAX, 32
 
 FN q_bigger
+    mov   x0, #1
+    bl    pagesize
+    cbnz  w0, 9f
     ldr   w0, [x28, #G_PT]
     add   w0, w0, #1
     bl    resize
-    RETN
+9:  RETN
 FN q_smaller
+    mov   x0, #-1
+    bl    pagesize
+    cbnz  w0, 9f
     ldr   w0, [x28, #G_PT]
     sub   w0, w0, #1
     bl    resize
-    RETN
+9:  RETN
 FN q_actual
+    mov   x0, #0
+    bl    pagesize
+    cbnz  w0, 9f
     mov   w0, #PT_BODY
     bl    resize
+9:  RETN
+
+// pagesize(x0 1 bigger, -1 smaller, 0 normal) -> w0 1 if the reader view is on: its page took that, not the source text
+FN pagesize
+    ldr   w9, [x28, #G_READER]
+    cbz   w9, 8f
+    bl    view_zoom
+    tbnz  w0, #31, 7f
+    ldr   w9, [x28, #G_TEST]
+    cbnz  w9, 9f
+    mov   w2, w0
+    ns    x3, "PageZoom"
+    bl    remember
+    b     9f
+7:  BEEP
+9:  mov   w0, #1
+    RETN
+8:  mov   w0, #0
     RETN
 
 // resize(w0 points): the user's choice, remembered
@@ -2231,6 +2980,53 @@ FN resize
 9:  RETN
 8:  BEEP
     RETN
+
+// MeditText magnifyWithEvent: two fingers on the trackpad. The size follows them in whole points and is remembered at the end.
+FN q_pinch
+    mov   x19, x2
+    mov   x0, x2
+    msg   "phase"
+    mov   x20, x0
+    ldr   w9, [x28, #G_PT]
+    ldr   w10, [x28, #G_PINCHPT]
+    tst   x20, #1                        // NSEventPhaseBegan
+    ccmp  w10, #0, #4, eq
+    b.ne  1f
+    str   w9, [x28, #G_PINCHPT]
+    str   xzr, [x28, #G_PINCH]
+1:  mov   x0, x19
+    msg   "magnification"
+    ldr   d1, [x28, #G_PINCH]
+    fadd  d0, d0, d1
+    str   d0, [x28, #G_PINCH]
+    fmov  d1, #1.0
+    fadd  d0, d0, d1
+    ldr   w9, [x28, #G_PINCHPT]
+    ucvtf d1, w9
+    fmul  d0, d0, d1
+    mov   w9, #PT_MIN
+    ucvtf d1, w9
+    fmaxnm d0, d0, d1
+    mov   w9, #PT_MAX
+    ucvtf d1, w9
+    fminnm d0, d0, d1
+    ldr   w9, [x28, #G_PT]
+    ucvtf d1, w9
+    fabd  d1, d0, d1
+    dbl   d2, 0.6                        // more than a half: fingers that rest between two sizes do not flicker
+    fcmp  d1, d2
+    b.lt  2f
+    fcvtas w0, d0
+    bl    q_zoom
+2:  tst   x20, #8 | 16                   // ended, cancelled
+    b.eq  9f
+    str   wzr, [x28, #G_PINCHPT]
+    ldr   w9, [x28, #G_TEST]
+    cbnz  w9, 9f
+    ldr   w2, [x28, #G_PT]
+    ns    x3, "TextSize"
+    bl    remember
+9:  RETN
 
 // drop(x0 first object pointer, x1 count): release and forget
 FN drop
@@ -2469,7 +3265,12 @@ FN q_valid
     cmp   x9, #0
     csel  w0, w10, wzr, ne
     RETN
-3:  selr  x9, "insertLink:"
+3:  selr  x9, "toggleTask:"
+    cmp   x20, x9
+    b.ne  31f
+    bl    infind
+    cbnz  w0, 9f
+31: selr  x9, "insertLink:"
     selr  x10, "toggleTask:"
     selr  x11, "codeBlock:"
     selr  x12, "insertImage:"
@@ -2484,7 +3285,7 @@ FN q_valid
     orr   w9, w9, w21
     cmp   w9, #0
     cset  w0, eq
-    RETN
+9:  RETN
 4:  selr  x9, "textBigger:"
     selr  x10, "textSmaller:"
     selr  x11, "textActual:"
@@ -2492,7 +3293,11 @@ FN q_valid
     ccmp  x20, x10, #4, ne
     ccmp  x20, x11, #4, ne
     b.ne  8f
-    eor   w0, w21, #1                    // table and page have their own sizes
+    LA    x9, _view_mode                 // table and tree keep their size
+    ldr   w9, [x9]
+    cmp   w21, #0
+    ccmp  w9, #M_PAGE, #4, ne
+    cset  w0, eq
     RETN
 8:  selr  x9, "keepOnTop:"
     cmp   x20, x9
@@ -2504,7 +3309,17 @@ FN q_valid
     mov   x0, x19
     msg   "setState:"
     b     83f
-81: selr  x9, "goToLine:"
+81: selr  x9, "goBack:"
+    cmp   x20, x9
+    b.ne  84f
+    bl    r_way
+    cbnz  x0, 82f
+    mov   w0, #0
+    RETN
+84: selr  x9, "replaceShow:"
+    cmp   x20, x9
+    b.eq  82f
+    selr  x9, "goToLine:"
     selr  x10, "deleteLine:"
     selr  x11, "duplicateLine:"
     cmp   x20, x9
@@ -2643,7 +3458,10 @@ FN q_start
     cmp   x0, #PT_MAX
     b.gt  1f
     bl    q_zoom
-1:  ns    x2, "CheckSpelling"
+1:  ns    x2, "PageZoom"
+    bl    remembered
+    bl    view_zoomed
+    ns    x2, "CheckSpelling"
     bl    remembered
     cbz   x0, 2f
     ldr   x0, [x28, #G_TV]

@@ -13,7 +13,7 @@
 .globl app_setup, app_load, app_refresh, app_flush, app_save_to, app_find_text, app_jump, app_b2u, app_u2b, app_sync
 .globl reveal, app_reader, app_unread, app_side, save_name, attr, m_find
 .globl later, base, restyle, style_soon, fit, stamp, unchanged, edited_check, replace, nsutf, nsc, ask, complain, open_path, set_kind, paragraphs, find_paint, newlines
-.globl here, longest, unref, color, c_back, c_side, c_line, c_status, c_text, status
+.globl caret, here, longest, unref, color, c_back, c_side, c_line, c_status, c_text, status, app_open
 
 .zerofill __DATA,__bss,_app_G,G_SIZE,4
 .section __DATA,__objc_imageinfo,regular,no_dead_strip
@@ -959,7 +959,18 @@ FN base
 9:  RETN
 
 // visible() -> x0 from, x1 to: characters on screen, with some margin
-FN visible, 32
+FN visible
+    bl    seen
+    add   x1, x1, #1024
+    ldr   x9, [x28, #G_CURLEN]
+    cmp   x1, x9
+    csel  x1, x1, x9, ls
+    subs  x0, x0, #1024
+    csel  x0, x0, xzr, hs
+    RETN
+
+// seen() -> x0 first unit on the screen, x1 the one behind the last
+FN seen, 32
     ldr   x0, [x28, #G_TV]
     msg   "visibleRect"
     stp   d0, d1, [sp]
@@ -979,12 +990,6 @@ FN visible, 32
     ldr   x0, [x28, #G_LM]
     msg   "characterRangeForGlyphRange:actualGlyphRange:"
     add   x1, x0, x1
-    add   x1, x1, #1024
-    ldr   x9, [x28, #G_CURLEN]
-    cmp   x1, x9
-    csel  x1, x1, x9, ls
-    subs  x0, x0, #1024
-    csel  x0, x0, xzr, hs
     RETN
 
 // style_soon(): visible text now, the rest within a budget, what remains from the run loop
@@ -1349,6 +1354,25 @@ FN m_processed, 16
     mov   x20, x5                        // new length
     add   x9, x4, x5                     // new end
     sub   x10, x9, x6                    // old end
+    mov   x11, #-1                       // the caret is where the edit put it, not where a jump did
+    str   x11, [x28, #G_LANDED]
+    add   x11, x9, #1
+    str   x11, [x28, #G_EDITAT]
+    ldr   w11, [x28, #G_EDITWAY]
+    cbz   w11, 5f
+    str   xzr, [x28, #G_BACK]
+    str   wzr, [x28, #G_EDITWAY]
+5:  ldr   x11, [x28, #G_BACK]            // the way back moves with its text; if that went away: to where it was
+    cbz   x11, 4f
+    sub   x12, x11, #1
+    add   x13, x11, x6
+    add   x14, x4, #1
+    cmp   x12, x10
+    csel  x13, x13, x14, hs
+    cmp   x12, x4
+    csel  x13, x13, x11, hs
+    str   x13, [x28, #G_BACK]
+4:
     ldr   w11, [x28, #G_DIRTY]
     cbz   w11, 3f
     ldp   x12, x13, [x28, #G_EDAT]       // join it with the edits before it
@@ -1472,6 +1496,15 @@ FN outline
     cmp   x22, #0
     cset  w2, ne
     msg   "setHidden:"
+    ldr   x9, [x28, #G_PATH]             // no file yet: the window has the name that a save would suggest
+    ldr   w10, [x28, #G_HOLD]
+    orr   x9, x9, x10
+    cbnz  x9, 9f
+    bl    q_heading
+    msg   "stringByDeletingPathExtension"
+    mov   x2, x0
+    ldr   x0, [x28, #G_WIN]
+    msg   "setTitle:"
 9:  RETN
 
 // here(x0 caret byte) -> x0 index of the heading that holds it, or -1
@@ -1767,7 +1800,8 @@ FN app_jump
     ldr   x0, [x28, #G_TEXT]
     bl    app_b2u
     mov   x19, x0
-    mov   x2, x0
+    bl    r_note
+    mov   x2, x19
     mov   x3, #0
     ldr   x0, [x28, #G_TV]
     msg   "setSelectedRange:"
@@ -2194,6 +2228,8 @@ FN app_reader
     cbnz  w9, 8f
     ldr   w20, [x28, #G_FINDON]          // the view covers the text, not the find bar
     cbz   w20, 3f
+    ldr   w9, [x28, #G_REPON]
+    add   w20, w20, w9                   // what `bar` takes to bring it back
     mov   w0, #0
     bl    bar
     bl    find_paint
@@ -2216,7 +2252,7 @@ FN app_reader
     cmp   x19, #0
     csel  x19, x19, x9, ne
     cbz   w20, 8f
-    mov   w0, #1
+    mov   w0, w20
     bl    bar
     bl    find_paint
 8:  str   x19, [x28, #G_RDERR]
@@ -2342,6 +2378,10 @@ FN app_format, 32
     bl    q_word                         // caret inside a word: the word, not marks in the middle of it
     mov   x20, x0
     add   x21, x0, x1
+    cbnz  x1, 13f
+    mov   w1, w19
+    bl    q_empty
+    cbnz  w0, 10f
 13: ldr   x0, [x28, #G_TEXT]
     ldr   x1, [x28, #G_LEN]
     mov   x2, x20
@@ -2351,8 +2391,14 @@ FN app_format, 32
     ldr   x1, [x28, #G_LEN]
     mov   x2, x21
     bl    app_u2b
-    mov   x4, x0
-    mov   x3, x20
+    mov   x1, x0
+    mov   x0, x20
+    cmp   w19, #F_CODE
+    b.hi  14f
+    mov   w2, w19
+    bl    q_trim                         // marks with a blank or a line end inside do not work
+14: mov   x4, x1
+    mov   x3, x0
     add   x5, x28, #G_OUT
     add   x6, x28, #G_NODE
     add   x7, x28, #G_SCR
@@ -2367,6 +2413,7 @@ FN app_format, 32
     mov   w2, w19
     bl    _t_fmt
     cbz   w0, 1f
+    bl    app_refresh                    // it parsed into G_NODE: those must be the nodes of the document again
 11: ldr   w9, [x28, #G_TEST]
     cbnz  w9, 12f
     bl    _NSBeep
@@ -2465,7 +2512,7 @@ FN app_format, 32
     sub   x24, x24, x25
     sub   x24, x24, x26                  // old middle
     orr   x9, x22, x24
-    cbz   x9, 9f
+    cbz   x9, 15f
     mov   x0, x23
     mov   x1, x25
     bl    app_b2u
@@ -2485,6 +2532,8 @@ FN app_format, 32
     bl    replace
     mov   x0, x26
     bl    _CFRelease
+    b     9f
+15: bl    app_refresh                    // no change, so no other parse comes
 9:  ldr   x0, [x28, #G_TV]
     mov   x2, x19
     mov   x3, x20
@@ -2690,6 +2739,12 @@ FN find_paint, 96
     add   x0, sp, #32
     mov   x1, #60
     cstr  x2, "%llu of %llu"
+    cstr  x9, "\342\206\273 %llu of %llu"  // a round arrow: over the end
+    ldr   w10, [x28, #G_WRAPPED]
+    add   w11, w21, #1
+    cmp   w10, w11
+    ccmp  x19, #1, #4, eq                // one match has no other
+    csel  x2, x9, x2, ne
     bl    _snprintf
     b     72f
 71: str   x19, [sp]
@@ -2705,6 +2760,7 @@ FN find_paint, 96
 9:  RETN
 
 // first_from(x0 unit) -> x0 index of the first match that starts there or later. Leaf.
+.globl find_run, first_from, bar
 first_from:
     LA    x8, _app_G
     ldr   x9, [x8, #G_MAT]
@@ -2725,14 +2781,16 @@ first_from:
 3:  mov   x0, x11
     ret
 
-// find_go(x0 how): 0 = first match at or after the selection start, 1 = next, -1 = previous. Wraps.
+// find_go(x0 how): 0 = first match at or after the selection start, 1 = next, -1 = previous, 2 = like 0, but from the top of the
+// screen if the selection is not on it. Wraps.
 .globl app_find_go
-FN app_find_go
+FN app_find_go, 16
     mov   x19, x0
     ldr   w9, [x28, #G_DIRTY]
     cbz   w9, 1f
     bl    app_refresh
 1:  bl    find_run
+    str   wzr, [x28, #G_WRAPPED]
     ldr   x20, [x28, #G_NMAT]
     cbz   x20, 8f
     ldr   x0, [x28, #G_TV]
@@ -2740,20 +2798,82 @@ FN app_find_go
     cmp   x19, #0
     b.lt  2f
     b.eq  3f
-    cmp   x1, #0                         // next: behind the selection
-    add   x0, x0, x1
+    cmp   x19, #2
+    b.eq  5f
+    add   x0, x0, x1                     // next: behind the selection
 3:  bl    first_from
     cmp   x0, x20
     csel  x0, x0, xzr, lo
+    cset  w9, hs
+    str   w9, [x28, #G_WRAPPED]
     b     4f
 2:  bl    first_from                     // previous: the one before the first at or after the selection
     cmp   x0, #0
     csel  x0, x0, x20, ne
+    cset  w9, eq
+    str   w9, [x28, #G_WRAPPED]
     sub   x0, x0, #1
+    b     4f
+5:  mov   x19, x0
+    bl    seen
+    ldr   x9, [x28, #G_CURLEN]
+    cmp   x1, x9                         // the end of the text has no unit
+    cinc  x1, x1, hs
+    cmp   x19, x0
+    ccmp  x19, x1, #2, hs
+    csel  x0, x19, x0, lo
+    b.lo  3b
+    mov   x21, x0                        // a line that the edge cuts does not count: to show it would move the text
+    bl    liney
+    fmov  x22, d0
+    ldr   x0, [x28, #G_TV]
+    msg   "visibleRect"
+    fmov  d0, x22
+    fmov  d2, #1.0
+    fadd  d0, d0, d2
+    fcmp  d0, d1
+    mov   x0, x21
+    b.ge  3b
+    ldr   x0, [x28, #G_LM]
+    mov   x2, x21
+    msg   "glyphIndexForCharacterAtIndex:"
+    mov   x2, x0
+    mov   x3, sp
+    ldr   x0, [x28, #G_LM]
+    msg   "lineFragmentRectForGlyphAtIndex:effectiveRange:"
+    ldp   x2, x3, [sp]
+    mov   x4, #0
+    ldr   x0, [x28, #G_LM]
+    msg   "characterRangeForGlyphRange:actualGlyphRange:"
+    add   x0, x0, x1
+    b     3b
 4:  ldr   x9, [x28, #G_MAT]
     add   x9, x9, x0, lsl #3
     ldp   w19, w20, [x9]
     sub   x20, x20, x19
+    ldr   w9, [x28, #G_WRAPPED]
+    cmp   w9, #0
+    csinc w9, wzr, w19, eq
+    str   w9, [x28, #G_WRAPPED]
+    mov   x0, x19
+    bl    r_note
+    mov   x0, x19
+    mov   x1, x20
+    bl    app_show
+    ldr   w9, [x28, #G_TEST]
+    cbnz  w9, 8f
+    ldr   x0, [x28, #G_TV]
+    mov   x2, x19
+    mov   x3, x20
+    msg   "showFindIndicatorForRange:"
+8:  bl    find_paint
+    RETN
+
+// app_show(x0 unit, x1 length): select that. If it was off the screen, it comes to the middle.
+.globl app_show
+FN app_show
+    mov   x19, x0
+    mov   x20, x1
     ldr   x0, [x28, #G_TV]
     mov   x2, x19
     mov   x3, x20
@@ -2776,14 +2896,7 @@ FN app_find_go
     ldr   x0, [x28, #G_TV]
     mov   x2, #0
     msg   "centerSelectionInVisibleArea:"
-5:  ldr   w9, [x28, #G_TEST]
-    cbnz  w9, 8f
-    ldr   x0, [x28, #G_TV]
-    mov   x2, x19
-    mov   x3, x20
-    msg   "showFindIndicatorForRange:"
-8:  bl    find_paint
-    RETN
+5:  RETN
 
 // app_find_text(x0 NSString): fill the field and find (what typing in the field does)
 FN app_find_text
@@ -2794,23 +2907,33 @@ FN app_find_text
     bl    app_find_go
     RETN
 
-// bar(w0 on): show or hide the find bar, the text gives it the room
-FN bar, 32
+// bar(w0 0 none, 1 the find bar, 2 with the Replace row; 1 leaves an open row open): the text gives them the room
+FN bar
     ldr   w9, [x28, #G_FINDON]
-    cmp   w9, w0
-    b.eq  9f
-    mov   w19, w0
-    str   w0, [x28, #G_FINDON]
-    eor   w2, w0, #1
+    ldr   w10, [x28, #G_REPON]
+    cmp   w0, #1
+    csel  w19, w10, wzr, eq
+    csinc w19, w19, wzr, ls              // w19 the row, w20 the bar
+    cset  w20, hs
+    sub   w11, w9, w20
+    sub   w12, w10, w19
+    mov   w13, #40
+    mul   w21, w11, w13
+    mov   w13, #36
+    madd  w21, w12, w13, w21
+    cbz   w21, 9f
+    str   w20, [x28, #G_FINDON]
+    str   w19, [x28, #G_REPON]
+    eor   w2, w20, #1
     ldr   x0, [x28, #G_BAR]
+    msg   "setHidden:"
+    eor   w2, w19, #1
+    ldr   x0, [x28, #G_RBAR]
     msg   "setHidden:"
     ldr   x0, [x28, #G_SCROLL]
     msg   "frame"
-    dbl   d4, 40.0
-    fsub  d5, d3, d4
-    fadd  d6, d3, d4
-    cmp   w19, #0
-    fcsel d3, d5, d6, ne
+    scvtf d4, w21
+    fadd  d3, d3, d4
     ldr   x0, [x28, #G_SCROLL]
     msg   "setFrame:"
 9:  RETN
@@ -2848,6 +2971,7 @@ FN m_find                                // Cmd+F
     cbz   w9, 2f
     bl    app_refresh
 2:  bl    find_run
+    str   wzr, [x28, #G_WRAPPED]
     bl    find_paint
     RETN
 FN m_next
@@ -2881,22 +3005,34 @@ FN m_done
     ldr   x2, [x28, #G_TV]
     msg   "makeFirstResponder:"
     RETN
-FN m_ftyped                              // controlTextDidChange:
-    mov   x0, #0
+FN m_ftyped                              // controlTextDidChange: other words to find, not those that come in their place
+    mov   x0, x2
+    msg   "object"
+    ldr   x9, [x28, #G_RFIELD]
+    cmp   x0, x9
+    b.eq  9f
+    mov   x0, #2
     bl    app_find_go
-    RETN
+9:  RETN
 FN m_fkey                                // control:textView:doCommandBySelector:
     mov   x19, x4
+    mov   x20, x2
     selr  x9, "cancelOperation:"
     cmp   x19, x9
     b.ne  1f
     bl    m_done
     mov   w0, #1
     RETN
-1:  selr  x9, "insertNewline:"
+1:  ldr   x21, [x28, #G_RFIELD]
+    selr  x9, "insertNewline:"
     cmp   x19, x9
     b.ne  2f
-    ldr   x0, [x28, #G_APP]
+    cmp   x20, x21
+    b.ne  12f
+    bl    r_one
+    mov   w0, #1
+    RETN
+12: ldr   x0, [x28, #G_APP]
     msg   "currentEvent"
     cbz   x0, 11f
     msg   "modifierFlags"
@@ -2906,7 +3042,21 @@ FN m_fkey                                // control:textView:doCommandBySelector
     bl    app_find_go
     mov   w0, #1
     RETN
-2:  mov   w0, #0
+2:  ldr   w9, [x28, #G_REPON]            // Tab: the other field
+    cbz   w9, 3f
+    selr  x9, "insertTab:"
+    selr  x10, "insertBacktab:"
+    cmp   x19, x9
+    ccmp  x19, x10, #4, ne
+    b.ne  3f
+    ldr   x9, [x28, #G_FFIELD]
+    cmp   x20, x21
+    csel  x2, x9, x21, eq
+    ldr   x0, [x28, #G_WIN]
+    msg   "makeFirstResponder:"
+    mov   w0, #1
+    RETN
+3:  mov   w0, #0
     RETN
 
 // ================================================================ scrolling and size
@@ -3179,7 +3329,10 @@ FN app_load, 48
     bl    reveal
     b     7f
 6:  bl    top
-7:  mov   w0, #0
+7:  str   xzr, [x28, #G_BACK]
+    str   xzr, [x28, #G_EDITAT]
+    str   wzr, [x28, #G_PLACED]
+    mov   w0, #0
     RETN
 
 // wants_reader() -> w0 1 if the new text in G_SAVED opens in the reader view
@@ -3630,7 +3783,7 @@ FN app_may_close
     bl    edited_check
     ldr   w9, [x28, #G_EDITED]
     cbz   w9, 1f
-    ns    x0, "Do you want to save the changes you made?"
+    bl    q_asks
     ns    x1, "Your changes will be lost if you do not save them."
     ns    x2, "Save"
     ns    x3, "Cancel"
@@ -3659,9 +3812,7 @@ m_yes:
     mov   w0, #1
     ret
 
-FN m_open                                // Cmd+O: replaces the document in the one window
-    bl    app_may_close
-    cbz   w0, 9f
+FN m_open                                // Cmd+O: replaces the document in the one window. The question about unsaved text comes when a file was chosen
     cls   x0, NSOpenPanel
     msg   "openPanel"
     mov   x19, x0
@@ -3673,20 +3824,29 @@ FN m_open                                // Cmd+O: replaces the document in the 
     mov   x0, x19
     msg   "URL"
     msg   "fileSystemRepresentation"
-    cbz   x0, 9f
-    bl    open_path
+    bl    app_open
 9:  RETN
 
 FN m_openfile                            // application:openFile: a file from Finder or the Dock. Always yes: open_path told the user of a failure
-    mov   x19, x3
-    bl    app_may_close
-    cbz   w0, 9f
-    mov   x0, x19
+    mov   x0, x3
     msg   "fileSystemRepresentation"
-    cbz   x0, 9f
-    bl    open_path
-9:  mov   w0, #1
+    bl    app_open
+    mov   w0, #1
     RETN
+
+FN app_open                              // app_open(x0 path or 0): the user wants this file. If it is the one in the window, its edits and its undo history stay
+    cbz   x0, 9f
+    bl    _strdup                        // the question can run the event loop
+    mov   x19, x0
+    bl    q_same
+    cbnz  w0, 8f
+    bl    app_may_close
+    cbz   w0, 8f
+    mov   x0, x19
+    bl    open_path
+8:  mov   x0, x19
+    bl    _free
+9:  RETN
 
 FN open_path                             // open_path(x0 path): replaces the document, or tells why not
     bl    _strdup
@@ -3708,7 +3868,7 @@ FN open_path                             // open_path(x0 path): replaces the doc
     bl    _free
     RETN
 
-FN m_side_toggle                         // Show or hide the outline
+FN m_side_toggle, 32                     // Show or hide the outline. The text gets another width: the reading place stays
     ldr   x0, [x28, #G_SIDE]
     msg   "isHidden"
     and   w19, w0, #1
@@ -3721,9 +3881,20 @@ FN m_side_toggle                         // Show or hide the outline
     mov   x2, x9
     ns    x3, "OutlineHidden"
     bl    remember
-1:  mov   w0, w19
+1:  mov   x0, sp
+    bl    q_keep
+    mov   w0, w19
     bl    app_side
-    RETN
+    mov   x0, sp
+    bl    place
+    cbz   w19, 9f                        // it opens at the row of the caret
+    ldr   x0, [x28, #G_TABLE]
+    msg   "selectedRow"
+    tbnz  x0, #63, 9f
+    mov   x2, x0
+    ldr   x0, [x28, #G_TABLE]
+    msg   "scrollRowToVisible:"
+9:  RETN
 
 // Split view delegate: the outline stays between 140 and 360 points and keeps its width when the window grows
 m_smin:
@@ -3731,6 +3902,14 @@ m_smin:
     ret
 m_smax:
     dbl   d0, 360.0
+    ret
+m_sgrab:                                 // splitView:effectiveRect:forDrawnRect:ofDividerAtIndex: 4 points more on each side for the mouse
+    fmov  d0, #4.0
+    fsub  d0, d4, d0
+    fmov  d1, d5
+    fmov  d2, #8.0
+    fadd  d2, d6, d2
+    fmov  d3, d7
     ret
 FN m_sresize                             // splitView:shouldAdjustSizeOfSubview:
     ldr   x9, [x28, #G_SIDE]
@@ -4089,6 +4268,63 @@ FN mkpane
     mov   x2, #2
     rect  0, 0, 679, 1
     bl    mkbox
+    // the Replace row. It covers the line under the find bar.
+    mov   x0, x19
+    LA    x1, c_side
+    mov   x2, #10
+    rect  0, 564, 679, 37
+    bl    mkbox
+    str   x0, [x28, #G_RBAR]
+    mov   w2, #1
+    msg   "setHidden:"
+    ldr   x0, [x28, #G_RBAR]
+    msg   "contentView"
+    mov   x20, x0
+    cls   x0, NSTextField
+    bl    _objc_alloc
+    rect  16, 8, 300, 24
+    msg   "initWithFrame:"
+    str   x0, [x28, #G_RFIELD]
+    mov   x21, x0
+    mov   x2, #1                         // NSTextFieldRoundedBezel
+    msg   "setBezelStyle:"
+    mov   x0, x21
+    mov   x2, #2
+    msg   "setAutoresizingMask:"
+    mov   x0, x21
+    msg   "cell"
+    mov   w2, #1
+    msg   "setUsesSingleLineMode:"
+    mov   x0, x21
+    ns    x2, "Replace with"
+    msg   "setPlaceholderString:"
+    mov   x0, x21
+    ldr   x2, [x28, #G_CTL]
+    msg   "setDelegate:"
+    mov   x0, x20
+    mov   x2, x21
+    msg   "addSubview:"
+    mov   x0, x21
+    bl    _objc_release
+    mov   x0, x20
+    mov   x1, #0
+    ns    x2, "Replace"
+    selr  x3, "replaceOne:"
+    rect  498, 8, 80, 24
+    bl    mkbutton
+    mov   x0, x20
+    mov   x1, #0
+    ns    x2, "All"
+    selr  x3, "replaceAll:"
+    rect  594, 8, 68, 24
+    bl    mkbutton
+    ns    x2, "Replace all matches"
+    msg   "setToolTip:"
+    mov   x0, x20
+    LA    x1, c_line
+    mov   x2, #2
+    rect  0, 0, 679, 1
+    bl    mkbox
     // text system: storage -> layout manager -> container -> text view
     cls   x0, NSTextStorage
     bl    _objc_opt_new
@@ -4267,6 +4503,7 @@ ITEM "Quit MarkEdit-asm", "terminate:", "q", CMD
 MENU "File"
 ITEM "New", "newDocument:", "n", CMD, 1
 ITEM "Open...", "openDocument:", "o", CMD, 1
+ITEM "Reopen Last File", "reopenLast:", "t", CMD|SHIFT, 1
 SEPA
 ITEM "Close", "performClose:", "w", CMD
 ITEM "Save", "saveDocument:", "s", CMD, 1
@@ -4286,11 +4523,13 @@ ITEM "Select All", "selectAll:", "a", CMD
 ITEM "Select Line", "selectParagraph:", "l", CMD|SHIFT
 SEPA
 ITEM "Find...", "findShow:", "f", CMD, 1
+ITEM "Find and Replace...", "replaceShow:", "f", CMD|OPT, 1
 ITEM "Find Next", "findNext:", "g", CMD, 1
 ITEM "Find Previous", "findPrevious:", "g", CMD|SHIFT, 1
 ITEM "Jump to Selection", "centerSelectionInVisibleArea:", "j", CMD
 SEPA
 ITEM "Go to Line...", "goToLine:", "l", CMD, 1
+ITEM "Go Back", "goBack:", "[", CMD, 1
 ITEM "Delete Line", "deleteLine:", "k", CMD|SHIFT, 1
 ITEM "Join Lines", "joinLines:", "j", CTRL, 1
 ITEM "Duplicate Line", "duplicateLine:", "d", CMD|SHIFT, 1
@@ -4458,6 +4697,18 @@ METHOD "findPrevious:", m_prev, "v@:@"
 METHOD "findDone:", m_done, "v@:@"
 METHOD "controlTextDidChange:", m_ftyped, "v@:@"
 METHOD "control:textView:doCommandBySelector:", m_fkey, "B@:@@:"
+METHOD "replaceShow:", r_show, "v@:@"
+METHOD "replaceOne:", r_one, "v@:@"
+METHOD "replaceAll:", r_all, "v@:@"
+METHOD "goBack:", r_back, "v@:@"
+METHOD "placeBack:", r_place, "v@:@"
+METHOD "reopenLast:", q_last, "v@:@"
+METHOD "windowWillStartLiveResize:", r_hold, "v@:@"
+METHOD "windowDidEndLiveResize:", r_release, "v@:@"
+METHOD "windowWillEnterFullScreen:", r_hold, "v@:@"
+METHOD "windowDidEnterFullScreen:", r_release, "v@:@"
+METHOD "windowWillExitFullScreen:", r_hold, "v@:@"
+METHOD "windowDidExitFullScreen:", r_release, "v@:@"
 METHOD "toggleOutline:", m_side_toggle, "v@:@"
 METHOD "readerView:", m_reader, "v@:@"
 METHOD "treeView:", m_tree, "v@:@"
@@ -4469,6 +4720,7 @@ METHOD "validateMenuItem:", m_valid, "B@:@"
 METHOD "windowWillReturnUndoManager:", m_undoer, "@@:@"
 METHOD "splitView:constrainMinCoordinate:ofSubviewAt:", m_smin, "d@:@dq"
 METHOD "splitView:constrainMaxCoordinate:ofSubviewAt:", m_smax, "d@:@dq"
+METHOD "splitView:effectiveRect:forDrawnRect:ofDividerAtIndex:", m_sgrab, "{CGRect={CGPoint=dd}{CGSize=dd}}@:@{CGRect={CGPoint=dd}{CGSize=dd}}{CGRect={CGPoint=dd}{CGSize=dd}}q"
 METHOD "splitView:shouldAdjustSizeOfSubview:", m_sresize, "B@:@@"
 METHOD "splitView:shouldHideDividerAtIndex:", m_snoline, "B@:@q"
 METHOD "windowShouldClose:", m_shouldclose, "B@:@"
@@ -4520,6 +4772,7 @@ METHOD "fillBackgroundRectArray:count:forCharacterRange:color:", l_fill, "v@:^{C
 textmethods:
 METHOD "paste:", q_paste, "v@:@"
 METHOD "mouseDown:", k_mouse, "v@:@"
+METHOD "magnifyWithEvent:", q_pinch, "v@:@"
 METHOD "readSelectionFromPasteboard:", q_read, "B@:@"
 METHOD "toggleContinuousSpellChecking:", q_spell, "v@:@"
     .quad 0

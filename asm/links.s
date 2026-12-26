@@ -1,7 +1,7 @@
 // links.s: Cmd+click in the Markdown source: on the box of a to-do, which it marks, or on a link. Web and mail addresses go to the browser, a heading of this document is
 // jumped to, a text file next to it opens here. Any other file is only shown in Finder: a click must not start a program.
 .include "app_defs.inc"
-.globl k_mouse, k_link, k_follow, _k_url
+.globl k_mouse, k_link, k_follow, k_address, _k_url
 .zerofill __DATA,__bss,_k_url,8,3           // self-test: the address that would have opened
 .text
 
@@ -264,6 +264,125 @@ FN k_link, 16
 8:  mov   x0, #0
     RETN
 
+// k_address(x0 unit, x1 units) -> w2 0 if no link is there, 1 if x0 and x1 are where its address stands and how long it is, in
+// units, 2 if the address stands elsewhere: [words][label]. At the edge of a link the caret is outside.
+FN k_address
+    mov   x19, x0
+    mov   x27, x0
+    add   x20, x0, x1
+    mov   w26, w1
+    mov   w25, #0                        // 1 = in a [label]: line
+    ldr   w9, [x28, #G_DIRTY]            // a parse may still be due
+    ldr   w10, [x28, #G_LATE]
+    orr   w9, w9, w10
+    cbz   w9, 1f
+    bl    app_refresh
+1:  ldr   x9, [x28, #G_LEN]
+    ldr   x10, [x28, #G_MAX]
+    cmp   x9, x10
+    b.hi  8f
+    ldr   x0, [x28, #G_TEXT]
+    mov   x1, x9
+    mov   x2, x19
+    bl    app_u2b
+    mov   x19, x0
+    ldr   x0, [x28, #G_TEXT]
+    ldr   x1, [x28, #G_LEN]
+    mov   x2, x20
+    bl    app_u2b
+    mov   x20, x0
+    ldr   x21, [x28, #G_NODE]
+    ldr   w22, [x21, #N_END]
+    mov   x23, #-1                       // innermost link
+    mov   x24, #-1                       // address in the text
+    mov   x9, #0
+2:  cmp   x9, x22
+    b.hs  4f
+    add   x10, x21, x9, lsl #4
+    ldp   w11, w12, [x10]
+    cmp   w11, w19
+    b.hi  4f
+    ldp   w13, w14, [x10, #N_KIND]
+    cmp   w12, w20
+    b.hs  3f
+    mov   w9, w14
+    b     2b
+3:  mov   x15, x9
+    add   x9, x9, #1
+    cmp   w13, #K_LinkReference
+    csinc w25, w25, wzr, ne
+    cbnz  w26, 31f
+    cmp   w11, w19
+    ccmp  w12, w20, #4, ne
+    b.eq  2b
+31: cmp   w13, #K_URL
+    b.ne  32f
+    cmp   w11, w19                       // a bare address that is selected in full gets words
+    ccmp  w12, w20, #0, eq
+    ccmp  w25, #0, #0, eq
+    csel  x24, x24, x15, eq
+    b     2b
+32:
+    cmp   w13, #K_Link
+    ccmp  w13, #K_Image, #4, ne
+    csel  x23, x15, x23, eq
+    b     2b
+4:  tbnz  x23, #63, 7f
+    add   x10, x21, x23, lsl #4
+    ldp   w16, w17, [x10]
+    ldr   w14, [x10, #N_END]
+    mov   w15, #0                        // marks seen
+    add   x9, x23, #1
+5:  cmp   x9, x14
+    b.hs  6f
+    add   x10, x21, x9, lsl #4
+    ldp   w11, w12, [x10]
+    ldp   w13, w9, [x10, #N_KIND]        // children only
+    cmp   w13, #K_URL
+    ccmp  w15, #2, #0, eq
+    b.hs  71f
+    cmp   w13, #K_LinkMark
+    cinc  w15, w15, eq
+    b     5b
+6:  cmp   w15, #4                        // [words]() has a place for one: between its last two marks
+    b.ne  61f
+    sub   w11, w17, #1
+    mov   w12, w11
+    b     72f
+61: tbz   x24, #63, 7f                   // [words] in brackets are a link only if a line defines them
+    mov   x0, x27
+    bl    k_link
+    cbz   x0, 8f
+62: mov   w2, #2
+    RETN
+7:  tbz   x24, #63, 73f
+    cbnz  w25, 62b
+    b     8f
+73:
+    add   x10, x21, x24, lsl #4
+    ldp   w11, w12, [x10]
+71: ldr   x9, [x28, #G_TEXT]
+    ldrb  w10, [x9, x11]
+    cmp   w10, #'<'
+    b.ne  72f
+    add   w11, w11, #1
+    sub   w12, w12, #1
+72: mov   x20, x11
+    mov   x21, x12
+    ldr   x0, [x28, #G_TEXT]
+    mov   x1, x20
+    bl    app_b2u
+    mov   x19, x0
+    ldr   x0, [x28, #G_TEXT]
+    mov   x1, x21
+    bl    app_b2u
+    sub   x1, x0, x19
+    mov   x0, x19
+    mov   w2, #1
+9:  RETN
+8:  mov   w2, #0
+    RETN
+
 // k_follow(x0 address, x1 bytes, w2 1 = it stands bare)
 FN k_follow
     mov   x19, x0
@@ -359,16 +478,9 @@ FN k_follow
     mov   x0, x22
     bl    ours
     cbz   w0, 7f
-    mov   x0, x23                        // the question about unsaved text can run the event loop
-    bl    _objc_retain
-    bl    app_may_close
-    mov   w24, w0
-    mov   x0, x23
-    bl    _objc_autorelease
-    cbz   w24, 9f
     mov   x0, x23
     msg   "fileSystemRepresentation"
-    bl    open_path
+    bl    app_open
     b     9f
 7:  cls   x0, NSArray
     mov   x2, x22
